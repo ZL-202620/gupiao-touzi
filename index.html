@@ -115,16 +115,12 @@
       <header class="glass-card mb-5 flex flex-col gap-3 rounded-2xl p-3 sm:flex-row sm:items-center">
         <div class="relative flex-1">
           <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-          <input id="search-input" type="text" placeholder="输入股票/ETF代码或名称，如 159928、512480、518880、510310、600519"
+          <input id="search-input" type="text" placeholder="输入任意6位A股/ETF代码（如 002138、510300、300750）点分析即可实时拉取"
             class="w-full rounded-xl border border-slate-200/80 bg-white/70 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-200 dark:border-slate-700 dark:bg-slate-800/70" />
         </div>
         <div class="flex items-center justify-between gap-2.5 sm:justify-end">
-          <label class="flex cursor-pointer items-center gap-1.5 text-xs text-slate-500 select-none">
-            <input id="push-toggle" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-sky-500 focus:ring-sky-400" />
-            <span>推送企业微信</span>
-          </label>
           <button id="analyze-btn" class="rounded-xl bg-gradient-to-r from-sky-400 to-cyan-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 active:scale-[0.99]">
-            分析
+            分析 / 添加
           </button>
           <button id="theme-toggle-mobile" class="rounded-xl border border-slate-200/80 p-2 text-slate-500 md:hidden dark:border-slate-700" title="切换主题">
             <i data-lucide="sun-moon" class="h-4 w-4"></i>
@@ -141,7 +137,10 @@
               <i data-lucide="clock" class="h-4 w-4 text-sky-500"></i>
               <span>历史分析（近20日实盘）</span>
             </div>
-            <span id="watchlist-count" class="rounded-full bg-sky-500/10 px-2.5 py-0.5 text-xs font-medium text-sky-600 dark:text-sky-400">5 只</span>
+            <div class="flex items-center gap-2">
+              <span id="watchlist-count" class="rounded-full bg-sky-500/10 px-2.5 py-0.5 text-xs font-medium text-sky-600 dark:text-sky-400">5 只</span>
+              <button id="clear-watchlist-btn" type="button" class="text-[11px] text-slate-400 hover:text-rose-500">清空</button>
+            </div>
           </div>
           <div id="watchlist-container" class="custom-scroll flex max-h-[520px] flex-col gap-2.5 overflow-y-auto pr-1"></div>
         </div>
@@ -811,41 +810,106 @@
       return 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300';
     }
 
+    function saveWatchlistState() {
+      try {
+        localStorage.setItem('dsa_stocks_v2', JSON.stringify(STOCKS));
+      } catch (e) {}
+    }
+
+    function loadWatchlistState() {
+      try {
+        const raw = localStorage.getItem('dsa_stocks_v2');
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            STOCKS.length = 0;
+            arr.forEach(x => STOCKS.push(x));
+            activeCode = STOCKS.length ? STOCKS[0].code : '';
+          }
+        }
+      } catch (e) {}
+    }
+
+    function refreshAllSelectors() {
+      initHoldSelect();
+      initBacktestSelect();
+      initJournalSelect();
+      document.getElementById('stock-list-code').textContent = STOCKS.map(x => x.code).join(',');
+    }
+
     function renderWatchlist(filterText = '') {
       const container = document.getElementById('watchlist-container');
       const q = filterText.trim().toLowerCase();
       const filtered = STOCKS.filter(s => !q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q));
       document.getElementById('watchlist-count').textContent = `${STOCKS.length} 只`;
       container.innerHTML = '';
+      if (!STOCKS.length) {
+        container.innerHTML = '<div class="rounded-xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-400">列表为空，请在顶部输入框输入任意 6 位股票/ETF 代码（如 002138、510300）并点击「分析 / 添加」</div>';
+        return;
+      }
       if (!filtered.length) {
-        container.innerHTML = '<div class="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs text-slate-400">未匹配到标的，可在“设置”中自定义添加</div>';
+        container.innerHTML = '<div class="rounded-xl border border-dashed border-slate-300 p-4 text-center text-xs text-slate-400">列表中暂无此标的，直接点击右上角「分析 / 添加」即可实时拉取行情</div>';
         return;
       }
       filtered.forEach(s => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `stock-item w-full rounded-xl border border-slate-200/80 p-3 text-left transition hover:border-sky-400 dark:border-slate-700 ${s.code === activeCode ? 'active' : ''}`;
+        const card = document.createElement('div');
+        card.className = `stock-item group relative w-full cursor-pointer rounded-xl border border-slate-200/80 p-3 text-left transition hover:border-sky-400 dark:border-slate-700 ${s.code === activeCode ? 'active' : ''}`;
         const chgColor = s.dayChg >= 0 ? 'text-rose-500' : 'text-emerald-500';
-        btn.innerHTML = `
+        card.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <div class="font-semibold text-sm">${s.name}</div>
-            <span class="rounded-full px-2 py-0.5 text-[11px] font-medium ${toneClasses(s.stanceTone)}">${s.stance}</span>
+            <div class="font-semibold text-sm truncate">${s.name}</div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="rounded-full px-2 py-0.5 text-[11px] font-medium ${toneClasses(s.stanceTone)}">${s.stance}</span>
+              <button type="button" data-remove-code="${s.code}" title="删除该标的" class="remove-stock-btn rounded-md px-1.5 py-0.5 text-xs text-slate-400 hover:bg-rose-100 hover:text-rose-600 dark:hover:bg-rose-950">×</button>
+            </div>
           </div>
           <div class="mt-1.5 flex items-center justify-between text-xs text-slate-500">
             <span class="font-mono">${s.code} · 20日分位 ${s.pos.toFixed(0)}%</span>
             <span class="font-semibold ${chgColor}">${s.latest} (${s.dayChg >= 0 ? '+' : ''}${s.dayChg.toFixed(2)}%)</span>
           </div>
         `;
-        btn.addEventListener('click', () => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.remove-stock-btn')) return;
           activeCode = s.code;
           renderWatchlist(document.getElementById('search-input').value);
           renderDetail();
         });
-        container.appendChild(btn);
+        card.querySelector('.remove-stock-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = STOCKS.findIndex(x => x.code === s.code);
+          if (idx >= 0) {
+            STOCKS.splice(idx, 1);
+            if (activeCode === s.code) activeCode = STOCKS.length ? STOCKS[0].code : '';
+            saveWatchlistState();
+            renderWatchlist(document.getElementById('search-input').value);
+            renderDetail();
+            refreshAllSelectors();
+            showToast(`已移除 ${s.name} (${s.code})`);
+          }
+        });
+        container.appendChild(card);
       });
     }
 
     function renderDetail() {
+      if (!STOCKS.length) {
+        document.getElementById('detail-title').textContent = '暂无观察标的';
+        document.getElementById('detail-code').textContent = '--';
+        document.getElementById('detail-badge').textContent = '请添加代码';
+        document.getElementById('detail-price').textContent = '--';
+        document.getElementById('detail-daychg').textContent = '--';
+        document.getElementById('detail-pos').textContent = '--';
+        document.getElementById('detail-bias').textContent = '--';
+        document.getElementById('detail-range').textContent = '--';
+        document.getElementById('detail-sectors').innerHTML = '';
+        ['sniper-ideal','sniper-ideal-note','sniper-second','sniper-second-note','sniper-stop','sniper-stop-note','sniper-target','sniper-target-note'].forEach(id => {
+          document.getElementById(id).textContent = '--';
+        });
+        document.getElementById('detail-catalyst').textContent = '在顶部搜索框输入任意 6 位 A 股或场内 ETF 代码（如 002138、510300、300750），点击「分析 / 添加」即可自动拉取近 20 日实盘行情并生成分析。';
+        document.getElementById('detail-risk').textContent = '支持随时删除不需要的标的，你的自选列表会自动保存在当前浏览器本地。';
+        if (priceChart) { priceChart.destroy(); priceChart = null; }
+        return;
+      }
       const s = STOCKS.find(x => x.code === activeCode) || STOCKS[0];
       document.getElementById('detail-title').textContent = s.name;
       document.getElementById('detail-code').textContent = s.code;
@@ -1224,6 +1288,12 @@
     }
 
     function renderBacktest() {
+      if (!STOCKS.length) {
+        document.getElementById('backtest-metrics').innerHTML = '<div class="col-span-4 text-xs text-slate-400">请先在首页添加至少一只股票或 ETF 再进行回测</div>';
+        document.getElementById('backtest-trades').innerHTML = '';
+        if (backtestChart) { backtestChart.destroy(); backtestChart = null; }
+        return;
+      }
       const code = document.getElementById('backtest-select').value || STOCKS[0].code;
       const strat = document.getElementById('backtest-strategy').value;
       const stopLossPct = Number(document.getElementById('backtest-stoploss').value);
@@ -1485,19 +1555,122 @@
       renderWatchlist(e.target.value);
     });
 
-    document.getElementById('analyze-btn').addEventListener('click', () => {
-      const val = document.getElementById('search-input').value.trim().toLowerCase();
-      const hit = STOCKS.find(s => s.code.toLowerCase() === val || s.name.toLowerCase().includes(val));
+    async function fetchLiveStockByCode(rawCode) {
+      const code = rawCode.replace(/[^0-9]/g, '');
+      if (code.length !== 6) return null;
+      const prefixes = (code.startsWith('5') || code.startsWith('6') || code.startsWith('9')) ? ['sh', 'sz'] : ['sz', 'sh'];
+      for (const prefix of prefixes) {
+        const full = prefix + code;
+        try {
+          const resp = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${full},day,,,25,qfq`);
+          if (!resp.ok) continue;
+          const json = await resp.json();
+          const node = json && json.data && json.data[full];
+          if (!node) continue;
+          const rawK = (node.qfqday || node.day || []).slice(-20);
+          if (!rawK.length) continue;
+          const qt = node.qt && node.qt[full];
+          const name = (qt && qt[1]) ? qt[1] : code;
+          const dates = rawK.map(k => String(k[0]).slice(5));
+          const closes = rawK.map(k => Number(Number(k[2]).toFixed(3)));
+          const highs = rawK.map(k => Number(k[3]));
+          const lows = rawK.map(k => Number(k[4]));
+          const latest = closes[closes.length - 1];
+          const prev = closes.length >= 2 ? closes[closes.length - 2] : latest;
+          const dayChg = prev ? Number(((latest - prev) / prev * 100).toFixed(2)) : 0;
+          const hi20 = Number(Math.max(...highs).toFixed(3));
+          const lo20 = Number(Math.min(...lows).toFixed(3));
+          const ma5 = Number((closes.slice(-5).reduce((a, b) => a + b, 0) / Math.min(5, closes.length)).toFixed(3));
+          const ma20 = Number((closes.reduce((a, b) => a + b, 0) / closes.length).toFixed(3));
+          const pos = hi20 > lo20 ? Number(((latest - lo20) / (hi20 - lo20) * 100).toFixed(1)) : 50.0;
+          const bias20 = ma20 ? Number(((latest - ma20) / ma20 * 100).toFixed(2)) : 0;
+          let stance = '等企稳 · 观望', stanceTone = 'sky', score = 64;
+          let risk = `当前处于近 20 日 ${pos}% 中位区间，建议观察 20 日均线（${ma20}）附近承接力度。`;
+          if (pos >= 80) {
+            stance = '防追高 · 观望'; stanceTone = 'amber'; score = 60;
+            risk = `当前处于近 20 日 ${pos}% 高位（偏离 20 日均线 ${bias20 >= 0 ? '+' : ''}${bias20}%），切忌短线追高，耐心等回踩均线。`;
+          } else if (pos <= 45) {
+            stance = '低位区间 · 分批'; stanceTone = 'emerald'; score = 74;
+            risk = `当前处于近 20 日 ${pos}% 中低位，追高泡沫较小，建议分批建仓并预留回调现金。`;
+          }
+          const isEtf = code.startsWith('5') || code.startsWith('15') || code.startsWith('16');
+          return {
+            code, name, score, stance, stanceTone, latest, dayChg, hi20, lo20, ma5, ma20, pos, bias20,
+            sectors: [isEtf ? '场内ETF' : 'A股个股', '自选实时拉取'],
+            sniper: {
+              ideal: `${Math.min(ma5, ma20).toFixed(3)} - ${Math.max(ma5, ma20).toFixed(3)} 元`,
+              idealNote: '回踩 5日/20日均线附近企稳时，先买 20% 观察仓',
+              second: `${lo20.toFixed(3)} - ${((lo20 + ma20) / 2).toFixed(3)} 元`,
+              secondNote: '若回调至近 20 日下半区，可分批补齐',
+              stop: `跌破 ${(lo20 * 0.985).toFixed(3)} 元`,
+              stopNote: '有效跌破近 20 日低点下方则严格防守',
+              target: `${hi20.toFixed(3)} - ${(hi20 * 1.05).toFixed(3)} 元`,
+              targetNote: '接近或突破近 20 日前高时逢高分批兑现'
+            },
+            catalyst: `已实时拉取 ${name}（${code}）截至 ${rawK[rawK.length - 1][0]} 的近 20 个交易日真实行情，可切换到「AI 问股」进一步结合 Gemini 深度分析。`,
+            risk, dates, closes
+          };
+        } catch (err) {}
+      }
+      return null;
+    }
+
+    async function handleAnalyzeAction() {
+      const input = document.getElementById('search-input');
+      const val = input.value.trim();
+      if (!val) {
+        showToast('请输入 6 位股票或 ETF 代码（如 002138、510300）');
+        return;
+      }
+      const lower = val.toLowerCase();
+      const hit = STOCKS.find(s => s.code.toLowerCase() === lower || s.name.toLowerCase().includes(lower));
       if (hit) {
         activeCode = hit.code;
         switchTab('home');
-        renderWatchlist(val);
+        renderWatchlist('');
         renderDetail();
-        const pushMsg = document.getElementById('push-toggle').checked ? '（已模拟同步推送摘要至企业微信）' : '';
-        showToast(`已切换分析：${hit.name} (${hit.code})${pushMsg}`);
-      } else {
-        showToast('未找到该标的，可先试 159928 / 512480 / 518880 / 510310 / 600519');
+        showToast(`已切换分析：${hit.name} (${hit.code})`);
+        return;
       }
+      const digits = val.replace(/[^0-9]/g, '');
+      if (digits.length === 6) {
+        const btn = document.getElementById('analyze-btn');
+        btn.disabled = true;
+        btn.textContent = '拉取中...';
+        showToast(`正在实时拉取 ${digits} 近 20 日行情...`);
+        const live = await fetchLiveStockByCode(digits);
+        btn.disabled = false;
+        btn.textContent = '分析 / 添加';
+        if (live) {
+          STOCKS.unshift(live);
+          activeCode = live.code;
+          saveWatchlistState();
+          input.value = '';
+          switchTab('home');
+          renderWatchlist('');
+          renderDetail();
+          refreshAllSelectors();
+          showToast(`已添加并分析：${live.name} (${live.code})`);
+        } else {
+          showToast(`未能拉取 ${digits} 的行情，请确认 6 位 A 股/场内 ETF 代码正确`);
+        }
+      } else {
+        showToast('请输入完整的 6 位数字代码（如 002138、510300、300750）');
+      }
+    }
+
+    document.getElementById('analyze-btn').addEventListener('click', handleAnalyzeAction);
+    document.getElementById('search-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleAnalyzeAction();
+    });
+    document.getElementById('clear-watchlist-btn').addEventListener('click', () => {
+      STOCKS.length = 0;
+      activeCode = '';
+      saveWatchlistState();
+      renderWatchlist('');
+      renderDetail();
+      refreshAllSelectors();
+      showToast('已清空自选列表，可在顶部输入任意 6 位代码重新添加');
     });
 
     document.querySelectorAll('.news-filter-btn').forEach(btn => {
@@ -1600,6 +1773,7 @@
         closes: base.dates.map((_, idx) => Number((9.6 + Math.sin(idx / 3) * 0.4 + idx * 0.02).toFixed(2)))
       });
       activeCode = code;
+      saveWatchlistState();
       document.getElementById('stock-list-code').textContent = STOCKS.map(s => s.code).join(',');
       document.getElementById('custom-code').value = '';
       document.getElementById('custom-name').value = '';
@@ -1843,9 +2017,18 @@
         if (!resp.ok) return;
         const payload = await resp.json();
         if (payload && Array.isArray(payload.stocks) && payload.stocks.length > 0) {
-          STOCKS.length = 0;
-          payload.stocks.forEach(item => STOCKS.push(item));
-          if (!STOCKS.some(x => x.code === activeCode)) activeCode = STOCKS[0].code;
+          let hasCustomList = false;
+          try { hasCustomList = localStorage.getItem('dsa_stocks_v2') !== null; } catch (e) {}
+          if (!hasCustomList) {
+            STOCKS.length = 0;
+            payload.stocks.forEach(item => STOCKS.push(item));
+          } else {
+            payload.stocks.forEach(item => {
+              const idx = STOCKS.findIndex(x => x.code === item.code);
+              if (idx >= 0) STOCKS[idx] = item;
+            });
+          }
+          if (STOCKS.length && !STOCKS.some(x => x.code === activeCode)) activeCode = STOCKS[0].code;
           if (payload.updatedAt) {
             document.getElementById('data-date-badge').textContent = `${payload.updatedAt} 自动更新`;
             document.getElementById('auto-sync-status').textContent = `数据源：已自动同步 data.json（更新时间 ${payload.updatedAt}）`;
@@ -1936,6 +2119,7 @@
       e.target.value = '';
     });
 
+    loadWatchlistState();
     renderWatchlist();
     renderDetail();
     renderNews();
