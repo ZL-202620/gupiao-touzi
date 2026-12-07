@@ -11,19 +11,65 @@ DEFAULT_STOCKS = [
     ("sh600519", "贵州茅台", ["白酒", "食品饮料", "大消费"]),
 ]
 
-UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
+INDICES = [
+    ("sh000001", "上证指数"),
+    ("sz399001", "深证成指"),
+    ("sz399006", "创业板指"),
+]
 
-def fetch_kline(code: str, name: str, sectors: list):
-    url = f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={code},day,,,25,qfq"
+UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
+BJ_TZ = timezone(timedelta(hours=8))
+
+def http_json(url: str):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=15) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+        return json.loads(resp.read().decode("utf-8"))
+
+def fetch_market():
+    out = []
+    for code, name in INDICES:
+        try:
+            data = http_json(f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={code},day,,,3,qfq")
+            kl = data["data"][code].get("day") or data["data"][code].get("qfqday") or []
+            if len(kl) >= 2:
+                cur = float(kl[-1][2])
+                prev = float(kl[-2][2])
+                out.append({"code": code, "name": name, "price": round(cur, 2), "chg": round((cur - prev) / prev * 100, 2)})
+        except Exception:
+            pass
+    avg_chg = sum(x["chg"] for x in out) / len(out) if out else 0.0
+    if avg_chg >= 0.8:
+        mood, tone = "多头活跃 · 顺势关注低位", "emerald"
+    elif avg_chg <= -0.8:
+        mood, tone = "弱势回调 · 管住手防接刀", "amber"
+    else:
+        mood, tone = "震荡分化 · 精选回踩买点", "sky"
+    return {"indices": out, "mood": mood, "moodTone": tone}
+
+def fetch_live_news(limit: int = 8):
+    try:
+        data = http_json(f"https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=a-stock-channel&limit={limit}")
+        items = data.get("data", {}).get("items", [])
+        news = []
+        for it in items:
+            ts = it.get("display_time")
+            t_str = datetime.fromtimestamp(ts, BJ_TZ).strftime("%m-%d %H:%M") if ts else ""
+            text = (it.get("title") or it.get("content_text") or "").strip().replace("\n", " ")
+            if text:
+                news.append({"time": t_str, "text": text[:160]})
+        return news
+    except Exception:
+        return []
+
+def fetch_kline(code: str, name: str, sectors: list):
+    data = http_json(f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={code},day,,,25,qfq")
     node = data["data"][code]
     klines = (node.get("qfqday") or node.get("day") or [])[-20:]
     dates = [k[0][5:] for k in klines]
     closes = [round(float(k[2]), 3) for k in klines]
     highs = [float(k[3]) for k in klines]
     lows = [float(k[4]) for k in klines]
+    vols = [float(k[5]) if len(k) > 5 else 0.0 for k in klines]
 
     latest = closes[-1]
     prev = closes[-2] if len(closes) >= 2 else latest
@@ -34,6 +80,18 @@ def fetch_kline(code: str, name: str, sectors: list):
     ma20 = round(sum(closes) / len(closes), 3)
     pos = round((latest - lo20) / (hi20 - lo20) * 100, 1) if hi20 > lo20 else 50.0
     bias20 = round((latest - ma20) / ma20 * 100, 2) if ma20 else 0.0
+
+    prev_vols = vols[-6:-1] if len(vols) >= 6 else vols[:-1]
+    avg_vol5 = sum(prev_vols) / len(prev_vols) if prev_vols else 0.0
+    vol_ratio = round(vols[-1] / avg_vol5, 2) if avg_vol5 > 0 else 1.0
+    if vol_ratio >= 1.5 and day_chg >= 2:
+        vol_signal = f"放量拉升(量比{vol_ratio})·勿追高"
+    elif vol_ratio >= 1.5 and day_chg < 0.5:
+        vol_signal = f"放量滞涨/出货(量比{vol_ratio})·警惕"
+    elif vol_ratio <= 0.8 and abs(bias20) <= 2.5:
+        vol_signal = f"缩量贴近均线(量比{vol_ratio})·洗盘观察"
+    else:
+        vol_signal = f"量比 {vol_ratio} · 温和震荡"
 
     if pos >= 80:
         stance, tone, score = "防追高 · 观望", "amber", 60
@@ -59,6 +117,7 @@ def fetch_kline(code: str, name: str, sectors: list):
         "ma20": ma20,
         "pos": pos,
         "bias20": bias20,
+        "volSignal": vol_signal,
         "sectors": sectors,
         "sniper": {
             "ideal": f"{min(ma5, ma20):.3f} - {max(ma5, ma20):.3f} 元",
@@ -77,15 +136,15 @@ def fetch_kline(code: str, name: str, sectors: list):
     }
 
 def main():
-    stocks = []
-    for code, name, sectors in DEFAULT_STOCKS:
-        stocks.append(fetch_kline(code, name, sectors))
-    bj_now = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
-    out = {"updatedAt": bj_now, "stocks": stocks}
+    market = fetch_market()
+    live_news = fetch_live_news(8)
+    stocks = [fetch_kline(c, n, s) for c, n, s in DEFAULT_STOCKS]
+    bj_now = datetime.now(BJ_TZ).strftime("%Y-%m-%d %H:%M")
+    out = {"updatedAt": bj_now, "market": market, "liveNews": live_news, "stocks": stocks}
     out_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
-    print(f"Updated {out_path} with {len(stocks)} stocks at {bj_now}")
+    print(f"Updated {out_path}: {len(stocks)} stocks, {len(market['indices'])} indices, {len(live_news)} news at {bj_now}")
 
 if __name__ == "__main__":
     main()
