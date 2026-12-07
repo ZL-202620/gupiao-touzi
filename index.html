@@ -74,7 +74,7 @@
         </div>
         <div>
           <div class="text-base font-bold tracking-tight">DSA 工作台</div>
-          <div class="text-[11px] text-slate-400">2026-12-07 收盘版</div>
+          <div id="data-date-badge" class="text-[11px] text-slate-400">2026-12-07 收盘版</div>
         </div>
       </div>
 
@@ -93,6 +93,9 @@
         </button>
         <button data-tab="backtest" class="nav-btn flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-500 transition hover:bg-sky-500/10 whitespace-nowrap">
           <i data-lucide="activity" class="h-4 w-4"></i><span>策略回测</span>
+        </button>
+        <button data-tab="tools" class="nav-btn flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-500 transition hover:bg-sky-500/10 whitespace-nowrap">
+          <i data-lucide="clipboard-check" class="h-4 w-4"></i><span>风控与工具</span>
         </button>
         <button data-tab="settings" class="nav-btn flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-500 transition hover:bg-sky-500/10 whitespace-nowrap">
           <i data-lucide="settings" class="h-4 w-4"></i><span>设置</span>
@@ -313,6 +316,25 @@
             <button data-cat="hedge" class="news-filter-btn rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">避险/安全</button>
           </div>
         </div>
+        <!-- Any News Paste & AI Decoder -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold flex items-center gap-2">
+                <i data-lucide="sparkles" class="h-4 w-4 text-sky-500"></i>
+                <span>粘贴任意新闻 → 一键拆解利好板块</span>
+              </h3>
+              <p class="mt-0.5 text-xs text-slate-500">把热搜、财联社快讯或新闻联播文字贴进来，先走本地政策词库秒拆，若已配置 Gemini/DeepSeek Key 则自动追加 AI 深度解读。</p>
+            </div>
+            <button id="news-sample-btn" type="button" class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300">填入示例新闻</button>
+          </div>
+          <div class="mt-3 flex flex-col gap-2.5 sm:flex-row">
+            <textarea id="news-paste-input" rows="2" placeholder="粘贴任意财经/政策新闻，例如：央行宣布下调存款准备金率0.5个百分点，并加大消费品以旧换新补贴力度..." class="flex-1 rounded-xl border border-slate-200 bg-white/80 p-3 text-xs outline-none focus:border-sky-400 dark:border-slate-700 dark:bg-slate-800"></textarea>
+            <button id="news-parse-btn" type="button" class="shrink-0 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-500 px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:brightness-105">一键拆解利好</button>
+          </div>
+          <div id="news-parse-result" class="mt-3 hidden rounded-xl border border-sky-200/80 bg-sky-50/60 p-3.5 text-xs leading-relaxed whitespace-pre-line dark:border-sky-800/60 dark:bg-sky-950/30"></div>
+        </div>
+
         <div id="news-grid" class="grid grid-cols-1 gap-4 md:grid-cols-3"></div>
       </section>
 
@@ -426,6 +448,97 @@
         </div>
       </section>
 
+      <!-- TAB TOOLS: ANTI-CHASE CHECKLIST, JOURNAL & AVERAGING CALCULATOR -->
+      <section id="tab-tools" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <!-- Left: 5-Minute Anti-Chase Checklist -->
+          <div class="glass-card rounded-2xl p-5 lg:col-span-6">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold flex items-center gap-2">
+                <i data-lucide="shield-alert" class="h-4 w-4 text-sky-500"></i>
+                <span>买入前 5 分钟防追高检查清单</span>
+              </h2>
+              <span id="checklist-badge" class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-900/50 dark:text-amber-300">已核对 0/5</span>
+            </div>
+            <p class="mt-1 text-xs text-slate-500">每次手痒想跟风买之前，先勾完这 5 条纪律，没凑齐至少 4 条宁可观望。</p>
+            <div id="checklist-items" class="mt-3 space-y-2 text-xs">
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200/80 p-2.5 hover:border-sky-400 dark:border-slate-700">
+                <input type="checkbox" class="anti-check mt-0.5 h-4 w-4 rounded accent-sky-500" />
+                <span><strong>位置不追高：</strong>标的当前处于近 20 日分位 75% 以下，或已回踩 5日/20日均线附近。</span>
+              </label>
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200/80 p-2.5 hover:border-sky-400 dark:border-slate-700">
+                <input type="checkbox" class="anti-check mt-0.5 h-4 w-4 rounded accent-sky-500" />
+                <span><strong>分批不梭哈：</strong>本次只买该标的计划仓位的 20%–30%（观察仓），留足回调加仓现金。</span>
+              </label>
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200/80 p-2.5 hover:border-sky-400 dark:border-slate-700">
+                <input type="checkbox" class="anti-check mt-0.5 h-4 w-4 rounded accent-sky-500" />
+                <span><strong>未透支利好：</strong>消息公布前一周板块未连续暴涨，不是在热搜情绪最高点接最后一棒。</span>
+              </label>
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200/80 p-2.5 hover:border-sky-400 dark:border-slate-700">
+                <input type="checkbox" class="anti-check mt-0.5 h-4 w-4 rounded accent-sky-500" />
+                <span><strong>止损已写好：</strong>明确写下了跌破哪个支撑位减仓/止损，以及涨到哪分批止盈。</span>
+              </label>
+              <label class="flex cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200/80 p-2.5 hover:border-sky-400 dark:border-slate-700">
+                <input type="checkbox" class="anti-check mt-0.5 h-4 w-4 rounded accent-sky-500" />
+                <span><strong>底仓不受伤：</strong>使用的是闲钱，且没有挪用核心宽基底仓（如沪深300ETF）的资金。</span>
+              </label>
+            </div>
+            <button id="reset-checklist-btn" type="button" class="mt-3 text-xs text-slate-400 hover:text-sky-500">重置勾选</button>
+          </div>
+
+          <!-- Right: Cost Averaging Calculator -->
+          <div class="glass-card rounded-2xl p-5 lg:col-span-6">
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="calculator" class="h-4 w-4 text-emerald-500"></i>
+              <span>补仓摊薄成本计算器</span>
+            </h2>
+            <p class="mt-1 text-xs text-slate-500">回调想加仓或被套想补仓？输入现有持仓与计划补仓金额，立刻算出新成本价和回本所需涨幅。</p>
+            <div class="mt-3 grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="mb-1 block text-slate-500">当前持仓成本价(元)</label>
+                <input id="avg-old-price" type="number" step="0.001" value="0.850" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none dark:border-slate-700 dark:bg-slate-800" />
+              </div>
+              <div>
+                <label class="mb-1 block text-slate-500">当前持仓金额(元)</label>
+                <input id="avg-old-amt" type="number" step="500" value="10000" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none dark:border-slate-700 dark:bg-slate-800" />
+              </div>
+              <div>
+                <label class="mb-1 block text-slate-500">计划补仓价格(元)</label>
+                <input id="avg-new-price" type="number" step="0.001" value="0.780" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none dark:border-slate-700 dark:bg-slate-800" />
+              </div>
+              <div>
+                <label class="mb-1 block text-slate-500">计划补仓金额(元)</label>
+                <input id="avg-new-amt" type="number" step="500" value="10000" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none dark:border-slate-700 dark:bg-slate-800" />
+              </div>
+            </div>
+            <div id="avg-result" class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3"></div>
+          </div>
+        </div>
+
+        <!-- Trade Journal -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="book-open" class="h-4 w-4 text-sky-500"></i>
+              <span>交易复盘日记（本地自动保存）</span>
+            </h2>
+            <button id="clear-journal-btn" type="button" class="text-xs text-slate-400 hover:text-rose-500">清空日记</button>
+          </div>
+          <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+            <select id="journal-code" class="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs outline-none sm:col-span-3 dark:border-slate-700 dark:bg-slate-800"></select>
+            <select id="journal-action" class="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs outline-none sm:col-span-2 dark:border-slate-700 dark:bg-slate-800">
+              <option value="观察仓买入">观察仓买入</option>
+              <option value="回踩加仓">回踩加仓</option>
+              <option value="止盈减仓">止盈减仓</option>
+              <option value="忍住没追高">忍住没追高</option>
+            </select>
+            <input id="journal-note" type="text" placeholder="写下买入逻辑、止损位或复盘心得..." class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none sm:col-span-5 dark:border-slate-700 dark:bg-slate-800" />
+            <button id="add-journal-btn" type="button" class="rounded-xl bg-gradient-to-r from-sky-400 to-cyan-500 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:brightness-105 sm:col-span-2">记一笔</button>
+          </div>
+          <div id="journal-list" class="mt-4 space-y-2 text-xs"></div>
+        </div>
+      </section>
+
       <!-- TAB 5: SETTINGS -->
       <section id="tab-settings" class="tab-panel hidden space-y-4">
         <div class="glass-card rounded-2xl p-5">
@@ -446,6 +559,17 @@
                 <input id="custom-name" type="text" placeholder="名称如 顺络电子" class="w-36 rounded-lg border border-slate-200 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800" />
                 <input id="custom-sector" type="text" placeholder="板块如 消费电子" class="w-32 rounded-lg border border-slate-200 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800" />
                 <button id="add-custom-btn" class="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-600">加入看板</button>
+              </div>
+            </div>
+            <div class="rounded-xl border border-slate-200/80 p-3.5 dark:border-slate-700">
+              <div class="text-xs font-medium text-slate-500">本地数据一键备份 / 恢复（持仓 + 交易日记 + 总资金，不含 API Key）</div>
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <button id="export-backup-btn" type="button" class="rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-sky-600">导出 JSON 备份</button>
+                <label class="cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-sky-400 dark:border-slate-600 dark:text-slate-300">
+                  <span>导入备份恢复</span>
+                  <input id="import-backup-input" type="file" accept=".json" class="hidden" />
+                </label>
+                <span id="auto-sync-status" class="text-[11px] text-slate-400">数据源：内置 2026-12-07 收盘快照（部署 data.json 后自动刷新）</span>
               </div>
             </div>
           </div>
@@ -657,6 +781,17 @@
     }
 
     let askMessages = [];
+    let tradeJournal = [];
+    try {
+      const savedJournal = localStorage.getItem('dsa_journal_v1');
+      if (savedJournal) {
+        const pj = JSON.parse(savedJournal);
+        if (Array.isArray(pj)) tradeJournal = pj;
+      }
+    } catch (e) {}
+    function saveJournal() {
+      try { localStorage.setItem('dsa_journal_v1', JSON.stringify(tradeJournal)); } catch (e) {}
+    }
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1547,6 +1682,260 @@
     } catch (e) {}
     syncAiProviderUI();
 
+    // === NEWS DECODER ===
+    function buildLocalNewsDecode(text) {
+      const rules = [
+        { keys: ['降准', '降息', '宽松', '流动性', '社融', '央行'], level: '高', dir: '券商、高弹性科技成长、高股息红利', etf: '证券ETF(512880)、沪深300ETF(510310)、红利ETF(510880)', logic: '资金面更充裕、融资成本下降，直接利好估值修复与市场交投活跃度。' },
+        { keys: ['消费', '内需', '以旧换新', '补贴', '白酒', '家电', '旅游'], level: '高', dir: '食品饮料、白酒、家电、汽车、文旅', etf: '消费ETF(159928)、家电ETF(159996)', logic: '政策直接刺激终端需求与耐用品换新，低位顺周期板块易迎估值修复。' },
+        { keys: ['芯片', '半导体', 'gpu', '算力', 'ai', '国产替代', '机器人', '量子'], level: '高', dir: '半导体设备、国产算力、AI硬件、网络安全', etf: '半导体ETF(512480)、人工智能ETF(159819)', logic: '产业资本开支与自主可控加速，订单向国内核心供应链集中。' },
+        { keys: ['地产', '房贷', '首付', '楼市', '城中村'], level: '中高', dir: '房地产、建材家居、银行', etf: '地产ETF(512200)、银行ETF(512800)', logic: '改善房企现金流与销售预期，缓解银行资产质量担忧。' },
+        { keys: ['黄金', '非农', '美联储', '避险', '地缘', '通胀', '原油', '煤炭'], level: '中高', dir: '贵金属黄金、煤炭石油、有色资源、军工', etf: '黄金ETF(518880)、煤炭ETF(515220)', logic: '避险情绪升温或加息预期减弱，支撑贵金属与资源品价格。' },
+        { keys: ['光伏', '锂电', '反内卷', '涨价', '限产', '化工', '生猪'], level: '中', dir: '光伏、新能源车、化工、养殖', etf: '光伏ETF(515790)、化工ETF(159870)', logic: '供给端出清或涨价函落地，带动行业毛利率底部反转。' }
+      ];
+      const lower = text.toLowerCase();
+      const hits = rules.filter(r => r.keys.some(k => lower.includes(k)));
+      if (!hits.length) {
+        return '【本地政策词库拆解】\n• 影响等级：中（偏细分题材或个股事件）\n• 建议做法：先看对应行业 ETF 近 5 日是否放量启动，避免盲目追概念小票；配置 Gemini/DeepSeek Key 后可深度拆解任意冷门新闻。';
+      }
+      return hits.map(h => `【本地政策词库拆解】\n• 影响等级：${h.level}\n• 受益方向：${h.dir}\n• 对应 ETF 参考：${h.etf}\n• 传导逻辑：${h.logic}\n• 防追高提醒：先核对板块前一周是否已提前大涨，防“利好兑现”高开低走。`).join('\n\n');
+    }
+
+    async function handleNewsDecode() {
+      const text = document.getElementById('news-paste-input').value.trim();
+      const out = document.getElementById('news-parse-result');
+      if (!text) {
+        showToast('请先粘贴一条新闻内容');
+        return;
+      }
+      out.classList.remove('hidden');
+      const localRes = buildLocalNewsDecode(text);
+      const provider = document.getElementById('ai-provider-select').value;
+      const modelId = document.getElementById('ai-model-select').value;
+      const localOnly = document.getElementById('ask-local-only').checked;
+      let apiKey = '';
+      try { apiKey = localStorage.getItem(provider === 'gemini' ? 'dsa_gemini_key' : 'dsa_deepseek_key') || ''; } catch (e) {}
+
+      if (!localOnly && apiKey) {
+        out.textContent = `${localRes}\n\n────────────────────\n正在调用 ${provider === 'gemini' ? 'Gemini' : 'DeepSeek'} 深度拆解这条新闻...`;
+        try {
+          const prompt = `请作为A股投研助手，用4点简洁中文拆解以下新闻对A股的影响：1)影响等级(高/中/低)与利好/利空方向；2)核心传导逻辑；3)对应的A股行业板块及代表ETF代码；4)新手防追高/防利好兑现提醒。新闻内容：${text}`;
+          let reply = '';
+          if (provider === 'gemini') {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.3 } })
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            reply = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts.map(p => p.text || '').join('');
+          } else {
+            const resp = await fetch('https://api.deepseek.com/chat/completions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+              body: JSON.stringify({ model: modelId, messages: [{ role: 'user', content: prompt }], temperature: 0.3 })
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+          }
+          if (!reply) throw new Error('Empty');
+          out.textContent = `${localRes}\n\n────────────────────\n【${provider === 'gemini' ? 'Gemini' : 'DeepSeek'} 深度拆解】\n${reply}`;
+          return;
+        } catch (err) {
+          out.textContent = `${localRes}\n\n（在线 AI 未连通，以上为本地词库拆解结果）`;
+          return;
+        }
+      }
+      out.textContent = localRes;
+    }
+
+    // === CHECKLIST, AVERAGING CALC & JOURNAL ===
+    function updateChecklistBadge() {
+      const checks = document.querySelectorAll('.anti-check');
+      const done = Array.from(checks).filter(c => c.checked).length;
+      const badge = document.getElementById('checklist-badge');
+      if (done >= 4) {
+        badge.textContent = `纪律达标 ${done}/5 · 可执行`;
+        badge.className = 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300';
+      } else {
+        badge.textContent = `已核对 ${done}/5 · 建议观望`;
+        badge.className = 'rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-900/50 dark:text-amber-300';
+      }
+    }
+
+    function renderAvgCalc() {
+      const oldP = Number(document.getElementById('avg-old-price').value);
+      const oldA = Number(document.getElementById('avg-old-amt').value);
+      const newP = Number(document.getElementById('avg-new-price').value);
+      const newA = Number(document.getElementById('avg-new-amt').value);
+      const wrap = document.getElementById('avg-result');
+      if (oldP <= 0 || oldA <= 0 || newP <= 0 || newA < 0) {
+        wrap.innerHTML = '<div class="col-span-3 text-xs text-slate-400">请输入大于 0 的有效价格和金额</div>';
+        return;
+      }
+      const oldShares = oldA / oldP;
+      const newShares = newA / newP;
+      const totalAmt = oldA + newA;
+      const totalShares = oldShares + newShares;
+      const avgCost = totalAmt / totalShares;
+      const dropPct = ((oldP - avgCost) / oldP * 100);
+      const needRise = ((avgCost - newP) / newP * 100);
+
+      wrap.innerHTML = `
+        <div class="rounded-xl bg-sky-50/70 p-3 dark:bg-sky-950/30">
+          <div class="text-[11px] text-sky-700 dark:text-sky-300">补仓后新均价</div>
+          <div class="mt-1 text-base font-bold text-sky-600">${avgCost.toFixed(3)} 元</div>
+          <div class="text-[10px] text-slate-500">总投入 ¥${Math.round(totalAmt).toLocaleString('zh-CN')}</div>
+        </div>
+        <div class="rounded-xl bg-emerald-50/70 p-3 dark:bg-emerald-950/30">
+          <div class="text-[11px] text-emerald-700 dark:text-emerald-300">成本摊薄幅度</div>
+          <div class="mt-1 text-base font-bold text-emerald-600">${dropPct >= 0 ? '-' : '+'}${Math.abs(dropPct).toFixed(2)}%</div>
+          <div class="text-[10px] text-slate-500">原成本 ${oldP.toFixed(3)} 元</div>
+        </div>
+        <div class="rounded-xl bg-amber-50/70 p-3 dark:bg-amber-950/30">
+          <div class="text-[11px] text-amber-700 dark:text-amber-300">从现价回本需涨</div>
+          <div class="mt-1 text-base font-bold text-amber-600">${needRise > 0 ? '+' + needRise.toFixed(2) + '%' : '已浮盈'}</div>
+          <div class="text-[10px] text-slate-500">以补仓价 ${newP.toFixed(3)} 计</div>
+        </div>
+      `;
+    }
+
+    function initJournalSelect() {
+      const sel = document.getElementById('journal-code');
+      sel.innerHTML = STOCKS.map(s => `<option value="${s.code}">${s.name} (${s.code})</option>`).join('');
+    }
+
+    function renderJournal() {
+      const wrap = document.getElementById('journal-list');
+      if (!tradeJournal.length) {
+        wrap.innerHTML = '<div class="rounded-xl border border-dashed border-slate-300 p-4 text-center text-slate-400">暂无复盘记录，在上方记下你的买入理由或“忍住没追高”的打卡吧</div>';
+        return;
+      }
+      wrap.innerHTML = tradeJournal.map((j, idx) => `
+        <div class="flex items-start justify-between gap-3 rounded-xl border border-slate-200/80 p-3 dark:border-slate-700">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-[11px] text-slate-400">${j.time}</span>
+              <span class="font-semibold">${j.name} (${j.code})</span>
+              <span class="rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-medium text-sky-600 dark:text-sky-400">${j.action}</span>
+            </div>
+            <div class="mt-1 text-slate-600 dark:text-slate-300">${j.note}</div>
+          </div>
+          <button type="button" data-j-del="${idx}" class="j-del-btn text-[11px] text-rose-500 hover:underline">删除</button>
+        </div>
+      `).join('');
+      wrap.querySelectorAll('.j-del-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          tradeJournal.splice(Number(b.dataset.jDel), 1);
+          saveJournal();
+          renderJournal();
+        });
+      });
+    }
+
+    // === AUTO-LOAD data.json WHEN HOSTED ON GITHUB PAGES ===
+    async function tryLoadLiveDataJson() {
+      if (window.location.protocol !== 'https:') return;
+      try {
+        const resp = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!resp.ok) return;
+        const payload = await resp.json();
+        if (payload && Array.isArray(payload.stocks) && payload.stocks.length > 0) {
+          STOCKS.length = 0;
+          payload.stocks.forEach(item => STOCKS.push(item));
+          if (!STOCKS.some(x => x.code === activeCode)) activeCode = STOCKS[0].code;
+          if (payload.updatedAt) {
+            document.getElementById('data-date-badge').textContent = `${payload.updatedAt} 自动更新`;
+            document.getElementById('auto-sync-status').textContent = `数据源：已自动同步 data.json（更新时间 ${payload.updatedAt}）`;
+          }
+          renderWatchlist();
+          renderDetail();
+          initHoldSelect();
+          renderPortfolio();
+          initBacktestSelect();
+          initJournalSelect();
+          document.getElementById('stock-list-code').textContent = STOCKS.map(x => x.code).join(',');
+        }
+      } catch (e) {}
+    }
+
+    // Bind new listeners
+    document.getElementById('news-parse-btn').addEventListener('click', handleNewsDecode);
+    document.getElementById('news-sample-btn').addEventListener('click', () => {
+      document.getElementById('news-paste-input').value = '最新政策：央行宣布加大货币政策逆周期调节力度，同时多部门联合出台新一轮家电与消费电子以旧换新补贴细则，并加快国产AI算力基础设施建设。';
+    });
+    document.querySelectorAll('.anti-check').forEach(c => c.addEventListener('change', updateChecklistBadge));
+    document.getElementById('reset-checklist-btn').addEventListener('click', () => {
+      document.querySelectorAll('.anti-check').forEach(c => { c.checked = false; });
+      updateChecklistBadge();
+    });
+    ['avg-old-price', 'avg-old-amt', 'avg-new-price', 'avg-new-amt'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderAvgCalc);
+    });
+    document.getElementById('add-journal-btn').addEventListener('click', () => {
+      const code = document.getElementById('journal-code').value;
+      const action = document.getElementById('journal-action').value;
+      const note = document.getElementById('journal-note').value.trim();
+      const s = STOCKS.find(x => x.code === code) || { name: code };
+      if (!note) { showToast('请写一句买入逻辑或复盘心得'); return; }
+      const now = new Date();
+      const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      tradeJournal.unshift({ time: timeStr, code, name: s.name, action, note });
+      saveJournal();
+      document.getElementById('journal-note').value = '';
+      renderJournal();
+      showToast('已记入复盘日记');
+    });
+    document.getElementById('clear-journal-btn').addEventListener('click', () => {
+      tradeJournal = [];
+      saveJournal();
+      renderJournal();
+      showToast('已清空日记');
+    });
+    document.getElementById('export-backup-btn').addEventListener('click', () => {
+      const backup = {
+        exportedAt: new Date().toISOString(),
+        capital: Number(document.getElementById('capital-input').value) || 100000,
+        coreRatio: Number(document.getElementById('core-ratio-slider').value) || 70,
+        holdings: userHoldings,
+        journal: tradeJournal
+      };
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dsa_workbench_backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出本地数据备份 JSON');
+    });
+    document.getElementById('import-backup-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.holdings)) { userHoldings = data.holdings; saveHoldings(); }
+          if (Array.isArray(data.journal)) { tradeJournal = data.journal; saveJournal(); }
+          if (data.capital) {
+            document.getElementById('capital-input').value = data.capital;
+            if (data.capital >= 10000 && data.capital <= 500000) document.getElementById('capital-slider').value = data.capital;
+          }
+          if (data.coreRatio) document.getElementById('core-ratio-slider').value = data.coreRatio;
+          renderPortfolio();
+          renderJournal();
+          showToast('备份恢复成功！');
+        } catch (err) {
+          showToast('备份文件格式不正确');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
     renderWatchlist();
     renderDetail();
     renderNews();
@@ -1554,6 +1943,11 @@
     renderPortfolio();
     initBacktestSelect();
     renderAskLog();
+    initJournalSelect();
+    renderJournal();
+    updateChecklistBadge();
+    renderAvgCalc();
+    tryLoadLiveDataJson();
     if (window.lucide) lucide.createIcons();
   </script>
 </body>
