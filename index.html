@@ -82,6 +82,9 @@
         <button data-tab="home" class="nav-btn active flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition hover:bg-sky-500/10 whitespace-nowrap">
           <i data-lucide="home" class="h-4 w-4"></i><span>首页看板</span>
         </button>
+        <button data-tab="ask" class="nav-btn flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-500 transition hover:bg-sky-500/10 whitespace-nowrap">
+          <i data-lucide="message-square" class="h-4 w-4"></i><span>AI 问股</span>
+        </button>
         <button data-tab="news" class="nav-btn flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-500 transition hover:bg-sky-500/10 whitespace-nowrap">
           <i data-lucide="newspaper" class="h-4 w-4"></i><span>新闻传导</span>
         </button>
@@ -89,7 +92,7 @@
           <i data-lucide="briefcase" class="h-4 w-4"></i><span>仓位规划</span>
         </button>
         <button data-tab="backtest" class="nav-btn flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-500 transition hover:bg-sky-500/10 whitespace-nowrap">
-          <i data-lucide="activity" class="h-4 w-4"></i><span>防追高对比</span>
+          <i data-lucide="activity" class="h-4 w-4"></i><span>策略回测</span>
         </button>
         <button data-tab="settings" class="nav-btn flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-500 transition hover:bg-sky-500/10 whitespace-nowrap">
           <i data-lucide="settings" class="h-4 w-4"></i><span>设置</span>
@@ -227,6 +230,75 @@
         </div>
       </section>
 
+      <!-- TAB ASK: AI STOCK Q&A -->
+      <section id="tab-ask" class="tab-panel hidden grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div class="glass-card flex flex-col gap-4 rounded-2xl p-4 lg:col-span-4">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="bot" class="h-4 w-4 text-sky-500"></i>
+              <span>策略问股配置</span>
+            </h2>
+            <p class="mt-1 text-xs text-slate-500">选择标的和分析视角，支持免 Key 本地策略诊断，也可填入自己的 DeepSeek API Key 开启深度多轮对话。</p>
+          </div>
+          <div>
+            <label for="ask-stock-select" class="mb-1 block text-xs font-medium text-slate-500">分析标的</label>
+            <select id="ask-stock-select" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none dark:border-slate-700 dark:bg-slate-800"></select>
+          </div>
+          <div>
+            <label for="ask-strategy-select" class="mb-1 block text-xs font-medium text-slate-500">内置策略视角</label>
+            <select id="ask-strategy-select" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none dark:border-slate-700 dark:bg-slate-800">
+              <option value="antichase">防追高体检（位置 + 乖离率）</option>
+              <option value="ma">均线趋势（MA5 / MA20 结构）</option>
+              <option value="event">事件驱动（今日新闻与催化）</option>
+              <option value="position">分批建仓方案（观察仓 + 止损）</option>
+            </select>
+          </div>
+          <div class="rounded-xl border border-slate-200/80 p-3 dark:border-slate-700">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-300">在线大模型 API（选填）</span>
+              <span id="ask-mode-badge" class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300">本地策略引擎</span>
+            </div>
+            <div class="mt-2 grid grid-cols-2 gap-1.5">
+              <select id="ai-provider-select" class="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none dark:border-slate-700 dark:bg-slate-800">
+                <option value="gemini">Gemini API</option>
+                <option value="deepseek">DeepSeek API</option>
+              </select>
+              <select id="ai-model-select" class="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none dark:border-slate-700 dark:bg-slate-800"></select>
+            </div>
+            <div class="mt-2 flex gap-1.5">
+              <input id="deepseek-key-input" type="password" placeholder="填入 Gemini / DeepSeek API Key" class="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none dark:border-slate-700 dark:bg-slate-800" />
+              <button id="save-ds-key-btn" type="button" class="rounded-lg bg-sky-500 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-sky-600">保存</button>
+            </div>
+            <label class="mt-2.5 flex cursor-pointer items-center justify-between rounded-lg bg-slate-100/80 px-2.5 py-2 text-xs dark:bg-slate-800/80">
+              <span class="font-medium text-slate-700 dark:text-slate-200">仅本地模式（省额度 · 0消耗）</span>
+              <input id="ask-local-only" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-sky-500 focus:ring-sky-400" />
+            </label>
+            <p class="mt-1.5 text-[11px] text-slate-400">取消勾选且已填 Key 时，将先出「本地量化结论」，再由 Gemini/DeepSeek 输出「深度解读」。</p>
+          </div>
+          <div>
+            <div class="mb-1.5 text-xs font-medium text-slate-500">快捷提问</div>
+            <div id="ask-quick-chips" class="flex flex-wrap gap-1.5">
+              <button type="button" data-q="现在这个位置算不算追高？" class="ask-chip rounded-lg bg-sky-500/10 px-2.5 py-1.5 text-xs text-sky-700 hover:bg-sky-500/20 dark:text-sky-300">现在算追高吗？</button>
+              <button type="button" data-q="回踩到什么价位适合分批建仓？" class="ask-chip rounded-lg bg-sky-500/10 px-2.5 py-1.5 text-xs text-sky-700 hover:bg-sky-500/20 dark:text-sky-300">回踩到哪建仓？</button>
+              <button type="button" data-q="结合今天的新闻和利好，后续怎么看？" class="ask-chip rounded-lg bg-sky-500/10 px-2.5 py-1.5 text-xs text-sky-700 hover:bg-sky-500/20 dark:text-sky-300">结合今日新闻怎么看？</button>
+              <button type="button" data-q="帮我定好止损防守位和阶段止盈目标" class="ask-chip rounded-lg bg-sky-500/10 px-2.5 py-1.5 text-xs text-sky-700 hover:bg-sky-500/20 dark:text-sky-300">止损和止盈位</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card flex h-[560px] flex-col rounded-2xl p-4 lg:col-span-8">
+          <div class="mb-3 flex items-center justify-between border-b border-slate-200/70 pb-2.5 dark:border-slate-700">
+            <div class="text-sm font-bold">AI 策略问股对话</div>
+            <button id="clear-ask-btn" type="button" class="text-xs text-slate-400 hover:text-rose-500">清空对话</button>
+          </div>
+          <div id="ask-chat-log" class="custom-scroll flex-1 space-y-3 overflow-y-auto pr-1 text-xs leading-relaxed"></div>
+          <div class="mt-3 flex gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-700">
+            <input id="ask-input" type="text" placeholder="输入你想问这只标的的问题，按回车发送..." class="flex-1 rounded-xl border border-slate-200 bg-white/80 px-3.5 py-2.5 text-xs outline-none focus:border-sky-400 dark:border-slate-700 dark:bg-slate-800" />
+            <button id="ask-send-btn" type="button" class="rounded-xl bg-gradient-to-r from-sky-400 to-cyan-500 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:brightness-105">发送</button>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB 2: NEWS TRANSMISSION RADAR -->
       <section id="tab-news" class="tab-panel hidden space-y-4">
         <div class="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
@@ -313,19 +385,43 @@
         </div>
       </section>
 
-      <!-- TAB 4: BACKTEST / ANTI-CHASE COMPARISON -->
+      <!-- TAB 4: BACKTEST / STRATEGY SIMULATOR -->
       <section id="tab-backtest" class="tab-panel hidden space-y-4">
         <div class="glass-card rounded-2xl p-5">
-          <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 class="text-base font-bold">近 20 日纪律对比：追高 vs 回踩均线分批</h2>
-              <p class="mt-0.5 text-xs text-slate-500">基于 2026-11-10 至 2026-12-07 真实日线收盘价测算，看看不同进场方式对持仓成本的影响</p>
+              <h2 class="text-base font-bold">近 20 日策略回测实验室（2026-11-10 至 2026-12-07）</h2>
+              <p class="mt-0.5 text-xs text-slate-500">基于真实 20 日收盘价模拟不同买卖纪律，对比收益率、最大回撤与交易明细，帮新手避开追涨杀跌。</p>
             </div>
-            <select id="backtest-select" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none dark:border-slate-700 dark:bg-slate-800"></select>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="backtest-select" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium outline-none dark:border-slate-700 dark:bg-slate-800"></select>
+              <select id="backtest-strategy" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium outline-none dark:border-slate-700 dark:bg-slate-800">
+                <option value="dip_ma20">策略1：回踩20日均线分批低吸</option>
+                <option value="dca_5d">策略2：每5个交易日定投</option>
+                <option value="ma5_trend">策略3：MA5趋势跟随（站上买/跌破卖）</option>
+                <option value="chase_high">反面教材：阶段高点追高买入</option>
+              </select>
+              <div class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800">
+                <span class="text-slate-400">止损线</span>
+                <select id="backtest-stoploss" class="bg-transparent font-semibold outline-none">
+                  <option value="0.05">-5%</option>
+                  <option value="0.08" selected>-8%</option>
+                  <option value="0.12">-12%</option>
+                  <option value="1">不止损</option>
+                </select>
+              </div>
+            </div>
           </div>
-          <div id="backtest-metrics" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
+
+          <div id="backtest-metrics" class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"></div>
+
           <div class="relative mt-4 h-64 w-full">
             <canvas id="backtest-chart"></canvas>
+          </div>
+
+          <div class="mt-4">
+            <div class="mb-2 text-xs font-semibold text-slate-600 dark:text-slate-300">模拟买卖信号与成交记录</div>
+            <div id="backtest-trades" class="max-h-44 overflow-y-auto custom-scroll rounded-xl border border-slate-200/70 p-2.5 text-xs dark:border-slate-700"></div>
           </div>
         </div>
       </section>
@@ -548,6 +644,19 @@
       { code: '510310', amount: 40000, cost: 3.92 },
       { code: '518880', amount: 15000, cost: 7.45 }
     ];
+    try {
+      const savedHoldings = localStorage.getItem('dsa_holdings_v1');
+      if (savedHoldings) {
+        const parsed = JSON.parse(savedHoldings);
+        if (Array.isArray(parsed)) userHoldings = parsed;
+      }
+    } catch (e) {}
+
+    function saveHoldings() {
+      try { localStorage.setItem('dsa_holdings_v1', JSON.stringify(userHoldings)); } catch (e) {}
+    }
+
+    let askMessages = [];
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -801,6 +910,7 @@
           btn.addEventListener('click', () => {
             const i = Number(btn.dataset.delIdx);
             userHoldings.splice(i, 1);
+            saveHoldings();
             renderHoldingsAndAnalysis(cap, targetCorePct);
             showToast('已移除该持仓');
           });
@@ -877,60 +987,338 @@
     function initBacktestSelect() {
       const sel = document.getElementById('backtest-select');
       sel.innerHTML = STOCKS.map(s => `<option value="${s.code}">${s.name} (${s.code})</option>`).join('');
-      sel.addEventListener('change', () => renderBacktest(sel.value));
-      renderBacktest(STOCKS[0].code);
+      const askSel = document.getElementById('ask-stock-select');
+      askSel.innerHTML = STOCKS.map(s => `<option value="${s.code}">${s.name} (${s.code})</option>`).join('');
+      renderBacktest();
     }
 
-    function renderBacktest(code) {
+    function runStrategySim(s, strat, stopLossPct) {
+      const closes = s.closes;
+      const dates = s.dates;
+      const initCap = 100000;
+      let cash = initCap;
+      let shares = 0;
+      let avgCost = 0;
+      const navCurve = [];
+      const benchCurve = [];
+      const trades = [];
+      const basePrice = closes[0] || 1;
+
+      // Find peak index before last day for chase_high
+      let peakIdx = 0;
+      for (let i = 1; i < closes.length - 1; i++) {
+        if (closes[i] > closes[peakIdx]) peakIdx = i;
+      }
+
+      for (let i = 0; i < closes.length; i++) {
+        const p = closes[i];
+        const ma5 = closes.slice(Math.max(0, i - 4), i + 1).reduce((a, b) => a + b, 0) / Math.min(5, i + 1);
+        const maRun = closes.slice(0, i + 1).reduce((a, b) => a + b, 0) / (i + 1);
+
+        // Stop-loss check
+        if (shares > 0 && stopLossPct < 1 && p <= avgCost * (1 - stopLossPct)) {
+          const sellAmt = shares * p;
+          cash += sellAmt;
+          trades.push({ date: dates[i], action: '止损卖出', price: p, note: `触发 -${(stopLossPct * 100).toFixed(0)}% 止损线` });
+          shares = 0;
+          avgCost = 0;
+        } else if (strat === 'dip_ma20') {
+          if (p <= maRun * 1.005 && cash >= initCap * 0.24) {
+            const buyAmt = Math.min(cash, initCap * 0.25);
+            const newShares = buyAmt / p;
+            avgCost = (shares * avgCost + buyAmt) / (shares + newShares);
+            shares += newShares;
+            cash -= buyAmt;
+            trades.push({ date: dates[i], action: '回踩低吸', price: p, note: `贴近均线(${maRun.toFixed(3)})分批买入25%` });
+          } else if (shares > 0 && p >= avgCost * 1.06) {
+            const sellShares = shares * 0.5;
+            cash += sellShares * p;
+            shares -= sellShares;
+            trades.push({ date: dates[i], action: '止盈减仓', price: p, note: `浮盈超6%，落袋一半` });
+          }
+        } else if (strat === 'dca_5d') {
+          if (i % 5 === 0 && cash >= initCap * 0.24) {
+            const buyAmt = Math.min(cash, initCap * 0.25);
+            const newShares = buyAmt / p;
+            avgCost = (shares * avgCost + buyAmt) / (shares + newShares);
+            shares += newShares;
+            cash -= buyAmt;
+            trades.push({ date: dates[i], action: '定期定投', price: p, note: `第 ${Math.floor(i / 5) + 1} 期定投 25%` });
+          }
+        } else if (strat === 'ma5_trend') {
+          if (i >= 4) {
+            if (shares === 0 && p > ma5 * 1.002 && cash > 0) {
+              shares = cash / p;
+              avgCost = p;
+              cash = 0;
+              trades.push({ date: dates[i], action: '突破买入', price: p, note: `收盘站上MA5(${ma5.toFixed(3)})` });
+            } else if (shares > 0 && p < ma5 * 0.995) {
+              cash = shares * p;
+              shares = 0;
+              avgCost = 0;
+              trades.push({ date: dates[i], action: '破位卖出', price: p, note: `收盘跌破MA5(${ma5.toFixed(3)})` });
+            }
+          }
+        } else if (strat === 'chase_high') {
+          if (i === peakIdx && cash > 0) {
+            shares = cash / p;
+            avgCost = p;
+            cash = 0;
+            trades.push({ date: dates[i], action: '高位追涨', price: p, note: `阶段高点情绪最热时满仓追进` });
+          }
+        }
+
+        const totalVal = cash + shares * p;
+        navCurve.push(Number(((totalVal / initCap - 1) * 100).toFixed(2)));
+        benchCurve.push(Number(((p / basePrice - 1) * 100).toFixed(2)));
+      }
+
+      // Max drawdown of strategy
+      let peakNav = 100;
+      let maxDD = 0;
+      navCurve.forEach(ret => {
+        const nav = 100 + ret;
+        if (nav > peakNav) peakNav = nav;
+        const dd = (peakNav - nav) / peakNav * 100;
+        if (dd > maxDD) maxDD = dd;
+      });
+
+      const finalRet = navCurve[navCurve.length - 1] || 0;
+      const benchRet = benchCurve[benchCurve.length - 1] || 0;
+      return { navCurve, benchCurve, trades, finalRet, benchRet, excess: Number((finalRet - benchRet).toFixed(2)), maxDD: Number(maxDD.toFixed(2)) };
+    }
+
+    function renderBacktest() {
+      const code = document.getElementById('backtest-select').value || STOCKS[0].code;
+      const strat = document.getElementById('backtest-strategy').value;
+      const stopLossPct = Number(document.getElementById('backtest-stoploss').value);
       const s = STOCKS.find(x => x.code === code) || STOCKS[0];
-      const latest = s.latest;
-      const hiCost = s.hi20;
-      const maCost = s.ma20;
-      const hiRet = ((latest - hiCost) / hiCost * 100).toFixed(2);
-      const maRet = ((latest - maCost) / maCost * 100).toFixed(2);
+      const sim = runStrategySim(s, strat, stopLossPct);
 
       document.getElementById('backtest-metrics').innerHTML = `
-        <div class="rounded-xl border border-rose-200/80 bg-rose-50/60 p-3.5 dark:border-rose-800/60 dark:bg-rose-950/30">
-          <div class="text-xs text-rose-700 dark:text-rose-300">若在近20日最高点追高</div>
-          <div class="mt-1 text-lg font-bold text-rose-600">${hiCost}</div>
-          <div class="text-xs text-rose-600">截至今日盈亏：${Number(hiRet) >= 0 ? '+' : ''}${hiRet}%</div>
+        <div class="rounded-xl border border-sky-200/80 bg-sky-50/60 p-3.5 dark:border-sky-800/60 dark:bg-sky-950/30">
+          <div class="text-xs text-sky-700 dark:text-sky-300">策略20日模拟收益</div>
+          <div class="mt-1 text-lg font-bold ${sim.finalRet >= 0 ? 'text-rose-500' : 'text-emerald-600'}">${sim.finalRet >= 0 ? '+' : ''}${sim.finalRet}%</div>
+          <div class="text-[11px] text-slate-500">同期直接持有：${sim.benchRet >= 0 ? '+' : ''}${sim.benchRet}%</div>
         </div>
         <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-3.5 dark:border-emerald-800/60 dark:bg-emerald-950/30">
-          <div class="text-xs text-emerald-700 dark:text-emerald-300">若等回踩 20 日均线建仓</div>
-          <div class="mt-1 text-lg font-bold text-emerald-600">${maCost}</div>
-          <div class="text-xs text-emerald-600">截至今日盈亏：${Number(maRet) >= 0 ? '+' : ''}${maRet}%</div>
+          <div class="text-xs text-emerald-700 dark:text-emerald-300">超额收益（策略 vs 死拿）</div>
+          <div class="mt-1 text-lg font-bold text-emerald-600">${sim.excess >= 0 ? '+' : ''}${sim.excess}%</div>
+          <div class="text-[11px] text-slate-500">正值代表纪律跑赢盲目持有</div>
         </div>
-        <div class="rounded-xl border border-sky-200/80 bg-sky-50/60 p-3.5 dark:border-sky-800/60 dark:bg-sky-950/30">
-          <div class="text-xs text-sky-700 dark:text-sky-300">安全垫优势（均线 vs 追高）</div>
-          <div class="mt-1 text-lg font-bold text-sky-600">${((hiCost - maCost) / hiCost * 100).toFixed(2)}%</div>
-          <div class="text-xs text-sky-700/80 dark:text-sky-300/80">少扛的潜在回撤空间</div>
+        <div class="rounded-xl border border-amber-200/80 bg-amber-50/60 p-3.5 dark:border-amber-800/60 dark:bg-amber-950/30">
+          <div class="text-xs text-amber-700 dark:text-amber-300">策略最大回撤</div>
+          <div class="mt-1 text-lg font-bold text-amber-600">-${sim.maxDD}%</div>
+          <div class="text-[11px] text-slate-500">过程最惨时的浮亏控制</div>
+        </div>
+        <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-slate-700 dark:bg-slate-800/50">
+          <div class="text-xs text-slate-500">触发操作次数</div>
+          <div class="mt-1 text-lg font-bold">${sim.trades.length} 次</div>
+          <div class="text-[11px] text-slate-400">20日均线安全垫：${((s.hi20 - s.ma20) / s.hi20 * 100).toFixed(1)}%</div>
         </div>
       `;
 
+      const tradesEl = document.getElementById('backtest-trades');
+      if (!sim.trades.length) {
+        tradesEl.innerHTML = '<div class="py-3 text-center text-slate-400">近 20 个交易日内未触发该策略买卖条件</div>';
+      } else {
+        tradesEl.innerHTML = `
+          <table class="w-full text-left">
+            <thead>
+              <tr class="border-b border-slate-200/80 text-slate-400 dark:border-slate-700">
+                <th class="py-1.5 pr-2">日期</th>
+                <th class="py-1.5 px-2">动作</th>
+                <th class="py-1.5 px-2">成交参考价</th>
+                <th class="py-1.5 pl-2">触发逻辑</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${sim.trades.map(t => `
+                <tr>
+                  <td class="py-1.5 pr-2 font-mono text-slate-500">${t.date}</td>
+                  <td class="py-1.5 px-2 font-semibold ${t.action.includes('买') || t.action.includes('吸') || t.action.includes('定投') || t.action.includes('追') ? 'text-sky-600 dark:text-sky-400' : 'text-amber-600 dark:text-amber-400'}">${t.action}</td>
+                  <td class="py-1.5 px-2 font-mono">${t.price}</td>
+                  <td class="py-1.5 pl-2 text-slate-500">${t.note}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
       const ctx = document.getElementById('backtest-chart').getContext('2d');
       if (backtestChart) backtestChart.destroy();
-      const hiSeries = s.closes.map(() => hiCost);
-      const maSeries = s.closes.map(() => maCost);
       backtestChart = new Chart(ctx, {
         type: 'line',
         data: {
           labels: s.dates,
           datasets: [
-            { label: '实际收盘价', data: s.closes, borderColor: '#0ea5e9', borderWidth: 2.5, tension: 0.25, pointRadius: 2 },
-            { label: `20日均线成本 (${maCost})`, data: maSeries, borderColor: '#10b981', borderDash: [5, 5], borderWidth: 1.8, pointRadius: 0 },
-            { label: `20日最高追高成本 (${hiCost})`, data: hiSeries, borderColor: '#f43f5e', borderDash: [3, 3], borderWidth: 1.8, pointRadius: 0 }
+            { label: '策略累计收益率 (%)', data: sim.navCurve, borderColor: '#0ea5e9', backgroundColor: 'rgba(14,165,233,0.1)', fill: true, borderWidth: 2.5, tension: 0.25, pointRadius: 2.5 },
+            { label: `${s.name} 基准收益率 (%)`, data: sim.benchCurve, borderColor: '#94a3b8', borderDash: [5, 5], borderWidth: 1.8, tension: 0.25, pointRadius: 0 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
           plugins: { legend: { labels: { boxWidth: 12, font: { size: 11 } } } },
           scales: {
             x: { grid: { display: false }, ticks: { font: { size: 11 } } },
-            y: { grid: { color: 'rgba(148,163,184,0.15)' }, ticks: { font: { size: 11 } } }
+            y: { grid: { color: 'rgba(148,163,184,0.15)' }, ticks: { font: { size: 11 }, callback: v => v + '%' } }
           }
         }
       });
+    }
+
+    // === AI ASK ENGINE ===
+    function renderAskLog() {
+      const log = document.getElementById('ask-chat-log');
+      if (!askMessages.length) {
+        log.innerHTML = `<div class="rounded-xl bg-sky-50/70 p-3.5 text-slate-600 dark:bg-sky-950/30 dark:text-slate-300">
+          你好！我是你的策略问股助手。左侧选好标的和策略视角，直接点下方快捷问题或输入你的疑问，我会结合 <strong>2026-12-07 实盘20日数据</strong> 帮你诊断买点与追高风险。
+        </div>`;
+        return;
+      }
+      log.innerHTML = askMessages.map(m => {
+        if (m.role === 'user') {
+          return `<div class="flex justify-end"><div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-sky-500 px-3.5 py-2.5 text-white">${m.text}</div></div>`;
+        }
+        return `<div class="flex justify-start"><div class="max-w-[92%] whitespace-pre-line rounded-2xl rounded-tl-sm border border-slate-200/80 bg-white/90 px-3.5 py-2.5 text-slate-700 dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-200">${m.text}</div></div>`;
+      }).join('');
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function buildLocalAskAnswer(s, strategy, question) {
+      const q = question.toLowerCase();
+      const posVerdict = s.pos >= 80
+        ? `当前处于近20日 ${s.pos.toFixed(1)}% 高位（乖离率 ${s.bias20 >= 0 ? '+' : ''}${s.bias20.toFixed(2)}%），属于典型追高高危区，切忌一次性重仓追进。`
+        : (s.pos <= 45
+          ? `当前处于近20日 ${s.pos.toFixed(1)}% 中低位（乖离率 ${s.bias20 >= 0 ? '+' : ''}${s.bias20.toFixed(2)}%），没有明显追高泡沫，安全垫较好。`
+          : `当前处于近20日 ${s.pos.toFixed(1)}% 中高位区间（乖离率 ${s.bias20 >= 0 ? '+' : ''}${s.bias20.toFixed(2)}%），建议等均线附近缩量企稳再考虑。`);
+
+      let focus = '';
+      if (strategy === 'event' || q.includes('新闻') || q.includes('利好') || q.includes('催化')) {
+        focus = `【事件与利好驱动】\n• 核心催化：${s.catalyst}\n• 风险提示：${s.risk}`;
+      } else if (strategy === 'ma' || q.includes('均线') || q.includes('趋势')) {
+        focus = `【均线趋势结构】\n• 最新收盘 ${s.latest}，5日均线 ${s.ma5}，20日均线 ${s.ma20}（20日区间 ${s.lo20} ~ ${s.hi20}）。\n• 结论：${s.latest >= s.ma20 ? '股价站上20日均线，偏多运行但需防范短线乖离过大。' : '股价略低于20日均线，更适合定投分批吸筹。'}`;
+      } else if (strategy === 'position' || q.includes('止损') || q.includes('止盈') || q.includes('建仓') || q.includes('回踩')) {
+        focus = `【分批建仓与狙击点位】\n• 理想首仓（20%观察仓）：${s.sniper.ideal}（${s.sniper.idealNote}）\n• 二次回踩加仓：${s.sniper.second}（${s.sniper.secondNote}）\n• 止损防守：${s.sniper.stop} | 阶段止盈：${s.sniper.target}`;
+      } else {
+        focus = `【防追高体检结论】\n• ${posVerdict}\n• 建议动作：${s.stance}。理想回踩参考 ${s.sniper.ideal}，止损防守 ${s.sniper.stop}。`;
+      }
+      return `📊 ${s.name}（${s.code}）｜最新 ${s.latest}（${s.dayChg >= 0 ? '+' : ''}${s.dayChg.toFixed(2)}%）\n\n${focus}`;
+    }
+
+    const AI_MODELS = {
+      gemini: [
+        { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite（省额度）' },
+        { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash（均衡）' },
+        { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite' }
+      ],
+      deepseek: [
+        { id: 'deepseek-chat', label: 'DeepSeek Chat' },
+        { id: 'deepseek-reasoner', label: 'DeepSeek Reasoner' }
+      ]
+    };
+
+    function syncAiProviderUI() {
+      const provider = document.getElementById('ai-provider-select').value;
+      const modelSel = document.getElementById('ai-model-select');
+      const models = AI_MODELS[provider] || AI_MODELS.gemini;
+      modelSel.innerHTML = models.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
+      const keyInput = document.getElementById('deepseek-key-input');
+      keyInput.placeholder = provider === 'gemini' ? '填入 AIza...（Gemini API Key）' : '填入 sk-...（DeepSeek API Key）';
+      const localOnly = document.getElementById('ask-local-only').checked;
+      let savedKey = '';
+      let savedModel = '';
+      try {
+        savedKey = localStorage.getItem(provider === 'gemini' ? 'dsa_gemini_key' : 'dsa_deepseek_key') || '';
+        savedModel = localStorage.getItem(`dsa_model_${provider}`) || '';
+      } catch (e) {}
+      if (savedModel && models.some(m => m.id === savedModel)) modelSel.value = savedModel;
+      keyInput.value = savedKey;
+      const badge = document.getElementById('ask-mode-badge');
+      if (localOnly || !savedKey) {
+        badge.textContent = localOnly ? '仅本地 · 省额度' : '本地策略引擎';
+        badge.className = 'rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300';
+      } else {
+        badge.textContent = `混合模式 · ${provider === 'gemini' ? 'Gemini' : 'DeepSeek'}`;
+        badge.className = 'rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-medium text-sky-700 dark:bg-sky-900/50 dark:text-sky-300';
+      }
+    }
+
+    async function handleAskSubmit(customQ) {
+      const inputEl = document.getElementById('ask-input');
+      const question = (customQ || inputEl.value).trim();
+      if (!question) return;
+      const code = document.getElementById('ask-stock-select').value || STOCKS[0].code;
+      const strategy = document.getElementById('ask-strategy-select').value;
+      const provider = document.getElementById('ai-provider-select').value;
+      const modelId = document.getElementById('ai-model-select').value;
+      const localOnly = document.getElementById('ask-local-only').checked;
+      const s = STOCKS.find(x => x.code === code) || STOCKS[0];
+
+      askMessages.push({ role: 'user', text: `[${s.name} ${s.code}] ${question}` });
+      if (!customQ) inputEl.value = '';
+      renderAskLog();
+
+      const localAnswer = buildLocalAskAnswer(s, strategy, question);
+      let apiKey = '';
+      try { apiKey = localStorage.getItem(provider === 'gemini' ? 'dsa_gemini_key' : 'dsa_deepseek_key') || ''; } catch (e) {}
+
+      if (!localOnly && apiKey) {
+        const providerName = provider === 'gemini' ? `Gemini (${modelId})` : `DeepSeek (${modelId})`;
+        const headerBlock = `【一、本地量化体检（0消耗·硬指标）】\n${localAnswer}\n\n────────────────────\n【二、${providerName} 深度解读】\n`;
+        askMessages.push({ role: 'assistant', text: `${headerBlock}正在结合本地量化指标为您推演分析...` });
+        renderAskLog();
+        try {
+          const sysPrompt = `你是务实的A股新手投研助手，严禁鼓励追高，也不要修改或编造下面已给出的量化数据。本地量化结论已输出给用户：\n${localAnswer}\n\n补充背景：催化=${s.catalyst}；风险=${s.risk}；策略视角=${strategy}。请直接针对用户的具体提问，在本地量化结论基础上给出逻辑推演、操作节奏与注意事项（控制在250字以内）。`;
+          let reply = '';
+          if (provider === 'gemini') {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const resp = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                system_instruction: { parts: [{ text: sysPrompt }] },
+                contents: [{ role: 'user', parts: [{ text: question }] }],
+                generationConfig: { temperature: 0.4 }
+              })
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            reply = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts.map(p => p.text || '').join('');
+          } else {
+            const resp = await fetch('https://api.deepseek.com/chat/completions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+              body: JSON.stringify({
+                model: modelId,
+                messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: question }],
+                temperature: 0.4
+              })
+            });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const data = await resp.json();
+            reply = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+          }
+          if (!reply) throw new Error('Empty reply');
+          askMessages[askMessages.length - 1] = { role: 'assistant', text: `${headerBlock}${reply}` };
+          renderAskLog();
+          return;
+        } catch (err) {
+          askMessages[askMessages.length - 1] = {
+            role: 'assistant',
+            text: `【本地量化体检（0消耗·硬指标）】\n${localAnswer}\n\n（注：${providerName} 暂未连通或超出限额，本次仅保留本地结论）`
+          };
+          renderAskLog();
+          return;
+        }
+      }
+
+      const tag = localOnly ? '【仅本地模式 · 0额度消耗】' : '【本地策略引擎】';
+      askMessages.push({ role: 'assistant', text: `${tag}\n${localAnswer}` });
+      renderAskLog();
     }
 
     function switchTab(tabName) {
@@ -1025,11 +1413,13 @@
       }
       document.getElementById('hold-amount').value = '';
       document.getElementById('hold-cost').value = '';
+      saveHoldings();
       renderPortfolio();
     });
 
     document.getElementById('clear-holdings-btn').addEventListener('click', () => {
       userHoldings = [];
+      saveHoldings();
       renderPortfolio();
       showToast('已清空持仓列表');
     });
@@ -1094,12 +1484,76 @@
         document.getElementById('theme-label').textContent = '切换浅色';
       }
     } catch (e) {}
+    document.getElementById('backtest-select').addEventListener('change', renderBacktest);
+    document.getElementById('backtest-strategy').addEventListener('change', renderBacktest);
+    document.getElementById('backtest-stoploss').addEventListener('change', renderBacktest);
+
+    document.getElementById('ask-send-btn').addEventListener('click', () => handleAskSubmit());
+    document.getElementById('ask-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleAskSubmit();
+    });
+    document.querySelectorAll('.ask-chip').forEach(btn => {
+      btn.addEventListener('click', () => handleAskSubmit(btn.dataset.q));
+    });
+    document.getElementById('clear-ask-btn').addEventListener('click', () => {
+      askMessages = [];
+      renderAskLog();
+      showToast('已清空问股记录');
+    });
+    document.getElementById('ai-provider-select').addEventListener('change', (e) => {
+      try { localStorage.setItem('dsa_ai_provider', e.target.value); } catch (err) {}
+      syncAiProviderUI();
+    });
+    document.getElementById('ask-local-only').addEventListener('change', (e) => {
+      try { localStorage.setItem('dsa_local_only', e.target.checked ? '1' : '0'); } catch (err) {}
+      syncAiProviderUI();
+      showToast(e.target.checked ? '已切换为“仅本地”省额度模式' : '已切换为“本地量化 + AI 深度”混合模式');
+    });
+    document.getElementById('ai-model-select').addEventListener('change', (e) => {
+      const p = document.getElementById('ai-provider-select').value;
+      try { localStorage.setItem(`dsa_model_${p}`, e.target.value); } catch (err) {}
+    });
+    document.getElementById('save-ds-key-btn').addEventListener('click', () => {
+      const provider = document.getElementById('ai-provider-select').value;
+      const modelId = document.getElementById('ai-model-select').value;
+      const k = document.getElementById('deepseek-key-input').value.trim();
+      const storageKey = provider === 'gemini' ? 'dsa_gemini_key' : 'dsa_deepseek_key';
+      try {
+        localStorage.setItem('dsa_ai_provider', provider);
+        localStorage.setItem(`dsa_model_${provider}`, modelId);
+        if (k) {
+          localStorage.setItem(storageKey, k);
+          document.getElementById('ask-mode-badge').textContent = provider === 'gemini' ? 'Gemini 已就绪' : 'DeepSeek 已就绪';
+          syncAiProviderUI();
+          showToast(`已保存 ${provider === 'gemini' ? 'Gemini' : 'DeepSeek'} Key（仅存于本机浏览器）`);
+        } else {
+          localStorage.removeItem(storageKey);
+          document.getElementById('ask-mode-badge').textContent = '本地策略引擎';
+          showToast('已清空 Key，切回本地策略引擎');
+        }
+      } catch (e) {
+        showToast('浏览器禁用了本地存储，将以本地策略引擎运行');
+      }
+    });
+
+    try {
+      const savedProvider = localStorage.getItem('dsa_ai_provider');
+      if (savedProvider && AI_MODELS[savedProvider]) {
+        document.getElementById('ai-provider-select').value = savedProvider;
+      }
+      if (localStorage.getItem('dsa_local_only') === '1') {
+        document.getElementById('ask-local-only').checked = true;
+      }
+    } catch (e) {}
+    syncAiProviderUI();
+
     renderWatchlist();
     renderDetail();
     renderNews();
     initHoldSelect();
     renderPortfolio();
     initBacktestSelect();
+    renderAskLog();
     if (window.lucide) lucide.createIcons();
   </script>
 </body>
