@@ -162,6 +162,9 @@
         <button data-tab="home" class="nav-btn active flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition hover:bg-sky-500/10 whitespace-nowrap">
           <i data-lucide="home" class="h-4 w-4"></i><span>首页看板</span>
         </button>
+        <button data-tab="intent" class="nav-btn flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-500 transition hover:bg-sky-500/10 whitespace-nowrap">
+          <i data-lucide="star" class="h-4 w-4"></i><span>意向股票</span>
+        </button>
         <button data-tab="ask" class="nav-btn flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-500 transition hover:bg-sky-500/10 whitespace-nowrap">
           <i data-lucide="message-square" class="h-4 w-4"></i><span>AI 问股</span>
         </button>
@@ -332,6 +335,34 @@
           </div>
         </div>
         </div>
+      </section>
+
+      <!-- TAB INTENT: WATCHLIST / TARGET BUY STALKER -->
+      <section id="tab-intent" class="tab-panel hidden space-y-4">
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold flex items-center gap-2">
+                <i data-lucide="star" class="h-4 w-4 text-amber-500"></i>
+                <span>意向股票池（实时行情 · 日均线 · 入手价位判断）</span>
+              </h2>
+              <p class="mt-1 text-xs text-slate-500">把你看好但还没买、正在等回调的股票或 ETF 放进来，自动拉取实时股价、涨跌幅和 MA5/MA20/MA60 均线，直接算出什么价位适合入手。</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="refresh-intent-btn" type="button" class="rounded-xl bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-600 hover:bg-sky-500/20 dark:text-sky-400">一键刷新全部实时价</button>
+              <button id="clear-intent-btn" type="button" class="text-xs text-slate-400 hover:text-rose-500">清空</button>
+            </div>
+          </div>
+
+          <div class="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+            <input id="intent-code-input" type="text" maxlength="6" placeholder="输入6位代码 如 002138" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono outline-none focus:border-sky-400 sm:col-span-3 dark:border-slate-700 dark:bg-slate-800" />
+            <input id="intent-target-input" type="number" min="0.001" step="0.001" placeholder="心理目标价(选填，默认MA20)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-sky-400 sm:col-span-3 dark:border-slate-700 dark:bg-slate-800" />
+            <input id="intent-reason-input" type="text" placeholder="关注理由（如：AI硬件龙头、等回踩低吸）" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-sky-400 sm:col-span-4 dark:border-slate-700 dark:bg-slate-800" />
+            <button id="add-intent-btn" type="button" class="rounded-xl bg-gradient-to-r from-sky-400 to-cyan-500 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:brightness-105 sm:col-span-2">添加意向</button>
+          </div>
+        </div>
+
+        <div id="intent-cards-grid" class="grid grid-cols-1 gap-4 lg:grid-cols-2"></div>
       </section>
 
       <!-- TAB ASK: AI STOCK Q&A -->
@@ -1049,6 +1080,21 @@
     } catch (e) {}
     function saveJournal() {
       try { localStorage.setItem('dsa_journal_v1', JSON.stringify(tradeJournal)); } catch (e) {}
+    }
+
+    let intentStocks = [
+      {"code": "002138", "name": "顺络电子", "latest": 36.25, "dayChg": 1.17, "ma5": 37.684, "ma20": 37.233, "ma60": 42.206, "hi20": 42.09, "lo20": 33.44, "lo60": 33.44, "pos": 33.3, "bias20": -2.45, "pe": 27.83, "pb": 4.17, "mktCap": 292.29, "turnover": 0.49, "amp": 1.92, "liveVolRatio": 1.06, "amountYi": 1.36, "hi52": 79.72, "lo52": 32.01, "pos52": 8.9, "limitUp": 39.49, "limitDown": 32.31, "flow5dLabel": "近5日均衡", "unlockText": "未来90天无限售解禁 ✅", "forecastText": "2024-06-30 业绩预告：略增 43%~47%", "targetBuy": 37.233, "reason": "消费电子与AI电感龙头，等回踩均线分批低吸", "volSignal": "温和震荡", "aiNote": ""},
+      {"code": "159928", "name": "消费ETF汇添富", "latest": 0.733, "dayChg": -0.82, "ma5": 0.718, "ma20": 0.705, "ma60": 0.68, "hi20": 0.74, "lo20": 0.682, "lo60": 0.642, "pos": 82.8, "bias20": 3.55, "pe": null, "pb": null, "mktCap": 161.95, "turnover": 1.38, "amp": 1.09, "liveVolRatio": 2.83, "amountYi": 2.23, "hi52": 0.812, "lo52": 0.593, "pos52": 63.9, "limitUp": 0.810, "limitDown": 0.662, "flow5dLabel": "近5日偏流入", "unlockText": "ETF 无限售解禁风险", "forecastText": "指数基金不涉及单股业绩雷", "targetBuy": 0.705, "reason": "政策扩内需主线，等短线脉冲消化后回踩20日线入手", "volSignal": "温和震荡", "aiNote": ""}
+    ];
+    try {
+      const savedIntent = localStorage.getItem('dsa_intent_v1');
+      if (savedIntent) {
+        const pi = JSON.parse(savedIntent);
+        if (Array.isArray(pi)) intentStocks = pi;
+      }
+    } catch (e) {}
+    function saveIntentStocks() {
+      try { localStorage.setItem('dsa_intent_v1', JSON.stringify(intentStocks)); } catch (e) {}
     }
 
     function showToast(msg) {
@@ -1931,7 +1977,7 @@
       for (const prefix of prefixes) {
         const full = prefix + code;
         try {
-          const resp = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${full},day,,,65,qfq`);
+          const resp = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${full},day,,,250,qfq`);
           if (!resp.ok) continue;
           const json = await resp.json();
           const node = json && json.data && json.data[full];
@@ -1942,9 +1988,21 @@
           const lows60 = allK.slice(-60).map(k => Number(k[4]));
           const ma60 = closes60.length ? Number((closes60.reduce((a, b) => a + b, 0) / closes60.length).toFixed(3)) : null;
           const lo60 = lows60.length ? Number(Math.min(...lows60).toFixed(3)) : null;
+          const hi52 = allK.length ? Number(Math.max(...allK.map(k => Number(k[3]))).toFixed(3)) : null;
+          const lo52 = allK.length ? Number(Math.min(...allK.map(k => Number(k[4]))).toFixed(3)) : null;
           if (!rawK.length) continue;
           const qt = node.qt && node.qt[full];
           const name = (qt && qt[1]) ? qt[1] : code;
+          const numOrNull = (v) => { const n = Number(v); return (v !== '' && v !== undefined && !Number.isNaN(n) && n > 0) ? n : null; };
+          const pe = qt ? numOrNull(qt[39]) : null;
+          const pb = qt ? numOrNull(qt[46]) : null;
+          const mktCap = qt ? numOrNull(qt[45]) : null;
+          const turnover = qt && qt[38] !== '' && !Number.isNaN(Number(qt[38])) ? Number(qt[38]) : null;
+          const amp = qt && qt[43] !== '' && !Number.isNaN(Number(qt[43])) ? Number(qt[43]) : null;
+          const liveVolRatio = qt ? numOrNull(qt[49]) : null;
+          const amountYi = qt && Number(qt[37]) > 0 ? Number((Number(qt[37]) / 10000).toFixed(2)) : null;
+          const limitUp = qt ? numOrNull(qt[47]) : null;
+          const limitDown = qt ? numOrNull(qt[48]) : null;
           const dates = rawK.map(k => String(k[0]).slice(5));
           const closes = rawK.map(k => Number(Number(k[2]).toFixed(3)));
           const highs = rawK.map(k => Number(k[3]));
@@ -1974,9 +2032,19 @@
           if (volRatio >= 1.5 && dayChg >= 2) volSignal = `放量拉升(量比${volRatio})·勿追高`;
           else if (volRatio >= 1.5 && dayChg < 0.5) volSignal = `放量滞涨/出货(量比${volRatio})·警惕`;
           else if (volRatio <= 0.8 && Math.abs(bias20) <= 2.5) volSignal = `缩量贴近均线(量比${volRatio})·洗盘观察`;
+          const pos52 = (hi52 && lo52 && hi52 > lo52) ? Number(((latest - lo52) / (hi52 - lo52) * 100).toFixed(1)) : pos;
+          // 5-day volume-weighted flow proxy (up-days vol minus down-days vol)
+          const last5 = rawK.slice(-5);
+          let upVol = 0, dnVol = 0;
+          last5.forEach(k => {
+            const o = Number(k[1]), c = Number(k[2]), v = Number(k[5]) || 0;
+            if (c >= o) upVol += v; else dnVol += v;
+          });
+          const flow5d = (upVol + dnVol) > 0 ? Number(((upVol - dnVol) / (upVol + dnVol) * 100).toFixed(0)) : 0;
+          const flow5dLabel = flow5d >= 25 ? `近5日偏流入(+${flow5d}%)` : (flow5d <= -25 ? `近5日偏流出(${flow5d}%)` : `近5日均衡(${flow5d >= 0 ? '+' : ''}${flow5d}%)`);
           const isEtf = code.startsWith('5') || code.startsWith('15') || code.startsWith('16');
           return {
-            code, name, score, stance, stanceTone, latest, dayChg, hi20, lo20, ma5, ma20, ma60: ma60 || ma20, lo60: lo60 || lo20, pos, bias20, volSignal,
+            code, name, score, stance, stanceTone, latest, dayChg, hi20, lo20, ma5, ma20, ma60: ma60 || ma20, lo60: lo60 || lo20, pos, bias20, volSignal, pe, pb, mktCap, turnover, amp, liveVolRatio, amountYi, hi52: hi52 || hi20, lo52: lo52 || lo20, pos52, limitUp, limitDown, flow5dLabel,
             sectors: [isEtf ? '场内ETF' : 'A股个股', '自选实时拉取'],
             sniper: {
               ideal: `${Math.min(ma5, ma20).toFixed(3)} - ${Math.max(ma5, ma20).toFixed(3)} 元`,
@@ -2931,6 +2999,7 @@
         coreRatio: Number(document.getElementById('core-ratio-slider').value) || 70,
         stocks: STOCKS,
         holdings: userHoldings,
+        intentStocks: intentStocks,
         journal: tradeJournal
       };
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -2951,6 +3020,7 @@
           const data = JSON.parse(reader.result);
           if (Array.isArray(data.stocks) && data.stocks.length) { STOCKS.length = 0; data.stocks.forEach(x => STOCKS.push(x)); activeCode = STOCKS[0].code; saveWatchlistState(); renderWatchlist(); renderDetail(); refreshAllSelectors(); }
           if (Array.isArray(data.holdings)) { userHoldings = data.holdings; saveHoldings(); }
+          if (Array.isArray(data.intentStocks)) { intentStocks = data.intentStocks; saveIntentStocks(); renderIntentStocks(); }
           if (Array.isArray(data.journal)) { tradeJournal = data.journal; saveJournal(); }
           if (data.capital) {
             document.getElementById('capital-input').value = data.capital;
@@ -3063,6 +3133,301 @@
     syncSellHoldingDropdown();
     renderMarketThermometer();
     renderLiveNews();
+    async function fetchExtraRiskData(code) {
+      const isEtf = code.startsWith('5') || code.startsWith('15') || code.startsWith('16');
+      if (isEtf) {
+        return { unlockText: 'ETF 无限售解禁风险', forecastText: '指数基金不涉及单股业绩雷' };
+      }
+      const today = new Date();
+      const dStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+      const d90 = new Date(today.getTime() + 90 * 86400000);
+      const d90Str = `${d90.getFullYear()}-${String(d90.getMonth()+1).padStart(2,'0')}-${String(d90.getDate()).padStart(2,'0')}`;
+
+      const unlockUrl = `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_LIFT_STAGE&columns=SECURITY_CODE,FREE_DATE,FREE_RATIO&filter=(SECURITY_CODE=%22${code}%22)(FREE_DATE%3E=%27${dStr}%27)(FREE_DATE%3C=%27${d90Str}%27)&pageSize=3`;
+      const forecastUrl = `https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_PUBLIC_OP_NEWPREDICT&columns=SECURITY_CODE,REPORT_DATE,PREDICT_TYPE,ADD_AMP_LOWER,ADD_AMP_UPPER&filter=(SECURITY_CODE=%22${code}%22)&sortColumns=REPORT_DATE&sortTypes=-1&pageSize=1`;
+
+      let unlockText = '未来90天无限售解禁 ✅';
+      let forecastText = '近期无最新业绩预告';
+      const [uRes, fRes] = await Promise.allSettled([
+        fetch(unlockUrl).then(r => r.json()),
+        fetch(forecastUrl).then(r => r.json())
+      ]);
+      if (uRes.status === 'fulfilled' && uRes.value && uRes.value.result && Array.isArray(uRes.value.result.data) && uRes.value.result.data.length) {
+        const u = uRes.value.result.data[0];
+        const dt = String(u.FREE_DATE || '').slice(0, 10);
+        const ratio = u.FREE_RATIO ? Number(u.FREE_RATIO).toFixed(2) + '%' : '';
+        unlockText = `⚠️ ${dt} 有限售解禁${ratio ? '（占比' + ratio + '）' : ''}`;
+      }
+      if (fRes.status === 'fulfilled' && fRes.value && fRes.value.result && Array.isArray(fRes.value.result.data) && fRes.value.result.data.length) {
+        const f = fRes.value.result.data[0];
+        const rdt = String(f.REPORT_DATE || '').slice(0, 10);
+        const amp = (f.ADD_AMP_LOWER !== null && f.ADD_AMP_UPPER !== null) ? ` ${f.ADD_AMP_LOWER}%~${f.ADD_AMP_UPPER}%` : '';
+        forecastText = `${rdt} 业绩预告：${f.PREDICT_TYPE || '已披露'}${amp}`;
+      }
+      return { unlockText, forecastText };
+    }
+
+    // === INTENT STOCKS MODULE ===
+    function buildIntentEntryAdvice(it) {
+      const idealLow = Number(Math.min(it.ma5, it.ma20).toFixed(3));
+      const idealHigh = Number(Math.max(it.ma5, it.ma20).toFixed(3));
+      const goldLow = Number(Math.min(it.lo20, it.lo60 || it.lo20).toFixed(3));
+      const goldHigh = Number(((it.lo20 + it.ma20) / 2).toFixed(3));
+      const targetPx = it.targetBuy && it.targetBuy > 0 ? it.targetBuy : it.ma20;
+      const distPct = it.latest > 0 ? ((targetPx - it.latest) / it.latest * 100) : 0;
+      const belowMa60 = it.ma60 && it.latest < it.ma60 * 0.98 && it.ma5 < it.ma20;
+
+      let statusText = '', statusCls = '', analysis = '';
+      if (belowMa60) {
+        statusText = '⚠️ 空头偏弱 · 等站稳5日线';
+        statusCls = 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300';
+        analysis = `现价(${it.latest})低于60日生命线(${it.ma60})且处于弱势整理区，虽处于近20日 ${it.pos}% 低位，但建议等放量站稳 MA5(${it.ma5}) 后再分批入手，不盲目左侧接飞刀。`;
+      } else if (it.latest <= targetPx * 1.015 && it.pos <= 65) {
+        statusText = '🎯 已到理想入手区间';
+        statusCls = 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300';
+        analysis = `现价(${it.latest})已回落至你的目标价(${targetPx})及20日均线(${it.ma20})附近，20日分位仅 ${it.pos}%，无明显追高泡沫，可先建 20%–30% 观察仓。`;
+      } else if (it.pos >= 80 || it.bias20 >= 4) {
+        statusText = `⏳ 偏高勿追（距目标 ${distPct.toFixed(1)}%）`;
+        statusCls = 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300';
+        analysis = `现价处于近20日 ${it.pos}% 高位（偏离MA20 ${it.bias20 >= 0 ? '+' : ''}${it.bias20}%），短线追高盈亏比差，建议挂单耐心等待回踩 ${idealLow} ~ ${idealHigh} 元区间再动手。`;
+      } else {
+        statusText = `👀 观察区（距目标 ${distPct >= 0 ? '+' : ''}${distPct.toFixed(1)}%）`;
+        statusCls = 'bg-sky-100 text-sky-700 dark:bg-sky-900/50 dark:text-sky-300';
+        analysis = `现价围绕20日均线(${it.ma20})震荡，20日分位 ${it.pos}%，可等缩量回踩 ${idealLow} 元附近分批吸筹，或以 ${goldLow} ~ ${goldHigh} 元作为黄金坑加仓带。`;
+      }
+      return { idealLow, idealHigh, goldLow, goldHigh, targetPx, statusText, statusCls, analysis };
+    }
+
+    function renderIntentStocks() {
+      const grid = document.getElementById('intent-cards-grid');
+      if (!intentStocks.length) {
+        grid.innerHTML = '<div class="glass-card col-span-2 rounded-2xl p-8 text-center text-xs text-slate-400">暂无意向股票，在上方输入任意 6 位股票或基金代码即可实时拉取均线与入手价位分析</div>';
+        return;
+      }
+      grid.innerHTML = intentStocks.map((it, idx) => {
+        const adv = buildIntentEntryAdvice(it);
+        const chgCls = it.dayChg >= 0 ? 'text-rose-500' : 'text-emerald-500';
+        return `
+          <div class="glass-card flex flex-col justify-between rounded-2xl p-4 sm:p-5">
+            <div>
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-base font-bold">${it.name}</h3>
+                    <span class="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-500 dark:bg-slate-800 dark:text-slate-300">${it.code}</span>
+                  </div>
+                  <div class="mt-1 flex items-baseline gap-2.5">
+                    <span class="text-xl font-bold font-mono">${it.latest}</span>
+                    <span class="text-xs font-semibold font-mono ${chgCls}">${it.dayChg >= 0 ? '+' : ''}${Number(it.dayChg).toFixed(2)}%</span>
+                    <span class="text-[11px] text-slate-400">20日分位 ${it.pos}%</span>
+                  </div>
+                </div>
+                <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold ${adv.statusCls}">${adv.statusText}</span>
+              </div>
+
+              <!-- Valuation & Trading Activity Strip (PE / PB / MktCap / Turnover / Amp / VolRatio) -->
+              <div class="mt-3 grid grid-cols-3 gap-2 rounded-xl border border-slate-200/70 bg-white/60 p-2 text-center text-[11px] sm:grid-cols-6 dark:border-slate-700 dark:bg-slate-900/40">
+                <div><div class="text-[10px] text-slate-400">PE(TTM)</div><div class="font-mono font-semibold">${it.pe ? it.pe.toFixed(1) : '--'}</div></div>
+                <div><div class="text-[10px] text-slate-400">市净率PB</div><div class="font-mono font-semibold">${it.pb ? it.pb.toFixed(2) : '--'}</div></div>
+                <div><div class="text-[10px] text-slate-400">市值/规模</div><div class="font-mono font-semibold">${it.mktCap ? it.mktCap.toFixed(1) + '亿' : '--'}</div></div>
+                <div><div class="text-[10px] text-slate-400">换手率</div><div class="font-mono font-semibold">${it.turnover !== null && it.turnover !== undefined ? it.turnover.toFixed(2) + '%' : '--'}</div></div>
+                <div><div class="text-[10px] text-slate-400">振幅</div><div class="font-mono font-semibold">${it.amp !== null && it.amp !== undefined ? it.amp.toFixed(2) + '%' : '--'}</div></div>
+                <div><div class="text-[10px] text-slate-400">量比</div><div class="font-mono font-semibold">${it.liveVolRatio ? it.liveVolRatio.toFixed(2) : '--'}</div></div>
+              </div>
+
+              <!-- Moving Averages Strip -->
+              <div class="mt-2 grid grid-cols-3 gap-2 rounded-xl bg-slate-100/75 p-2.5 text-center text-[11px] dark:bg-slate-800/75">
+                <div>
+                  <div class="text-slate-400">5日均线 (MA5)</div>
+                  <div class="mt-0.5 font-mono font-semibold">${it.ma5}</div>
+                </div>
+                <div>
+                  <div class="text-slate-400">20日均线 (MA20)</div>
+                  <div class="mt-0.5 font-mono font-semibold text-sky-600 dark:text-sky-400">${it.ma20}</div>
+                </div>
+                <div>
+                  <div class="text-slate-400">60日均线 (MA60)</div>
+                  <div class="mt-0.5 font-mono font-semibold">${it.ma60 || '--'}</div>
+                </div>
+              </div>
+
+              <!-- 52-Week / Limit / 5D Flow / Unlock / Forecast Risk Strip -->
+              <div class="mt-2 rounded-xl border border-slate-200/70 bg-slate-50/80 p-2.5 text-[11px] space-y-1 dark:border-slate-700 dark:bg-slate-800/60">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span><strong>52周区间：</strong><span class="font-mono">${it.lo52 || '--'} ~ ${it.hi52 || '--'}</span>（年分位 <strong>${it.pos52 !== undefined ? it.pos52 + '%' : '--'}</strong>）</span>
+                  <span><strong>涨/跌停：</strong><span class="font-mono text-rose-500">${it.limitUp || '--'}</span> / <span class="font-mono text-emerald-500">${it.limitDown || '--'}</span></span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-slate-600 dark:text-slate-300">
+                  <span><strong>资金动量：</strong>${it.flow5dLabel || '温和均衡'}</span>
+                  <span class="${(it.unlockText || '').includes('⚠️') ? 'text-rose-500 font-semibold' : 'text-emerald-600 dark:text-emerald-400'}">${it.unlockText || '点击刷新核查解禁'}</span>
+                </div>
+                <div class="text-slate-500 dark:text-slate-400"><strong>业绩预告：</strong>${it.forecastText || '点击刷新获取最新预告'}</div>
+              </div>
+
+              <!-- Recommended Entry Zones -->
+              <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+                <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-2.5 dark:border-emerald-800/60 dark:bg-emerald-950/30">
+                  <div class="text-[11px] text-emerald-700 dark:text-emerald-300">适合考虑入手价（观察仓）</div>
+                  <div class="mt-0.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">${adv.idealLow} - ${adv.idealHigh} 元</div>
+                </div>
+                <div class="rounded-xl border border-sky-200/80 bg-sky-50/60 p-2.5 dark:border-sky-800/60 dark:bg-sky-950/30">
+                  <div class="text-[11px] text-sky-700 dark:text-sky-300">低吸黄金坑区间（回踩补仓）</div>
+                  <div class="mt-0.5 font-mono font-bold text-sky-600 dark:text-sky-400">${adv.goldLow} - ${adv.goldHigh} 元</div>
+                </div>
+              </div>
+
+              <!-- Company & Market Analysis -->
+              <div class="mt-3 rounded-xl border border-slate-200/70 bg-white/70 p-3 text-xs leading-relaxed text-slate-600 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300">
+                ${it.reason ? `<div class="mb-1 text-[11px] text-slate-400"><strong>关注理由：</strong>${it.reason}</div>` : ''}
+                <div><strong>行情分析：</strong>${adv.analysis}</div>
+                ${it.aiNote ? `<div class="mt-2 border-t border-slate-200/70 pt-2 whitespace-pre-line text-[11px] text-sky-700 dark:border-slate-700 dark:text-sky-300"><strong>🤖 AI 公司行情点评：</strong>\n${it.aiNote}</div>` : ''}
+              </div>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-intent-ai="${idx}" class="intent-ai-btn rounded-lg bg-sky-500/10 px-2.5 py-1 text-[11px] font-semibold text-sky-600 hover:bg-sky-500 hover:text-white dark:text-sky-400">🤖 AI公司分析</button>
+                <button type="button" data-intent-eval="${idx}" class="intent-eval-btn rounded-lg bg-emerald-500/10 px-2.5 py-1 text-[11px] font-semibold text-emerald-600 hover:bg-emerald-500 hover:text-white dark:text-emerald-400">🎯 去买入评估</button>
+                <button type="button" data-intent-chart="${idx}" class="intent-chart-btn rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300">看K线</button>
+              </div>
+              <button type="button" data-intent-del="${idx}" class="intent-del-btn text-[11px] text-slate-400 hover:text-rose-500">移除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.intent-del-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.intentDel);
+          const rm = intentStocks.splice(i, 1)[0];
+          saveIntentStocks();
+          renderIntentStocks();
+          if (rm) showToast(`已从意向池移除 ${rm.name}`);
+        });
+      });
+
+      grid.querySelectorAll('.intent-eval-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const it = intentStocks[Number(b.dataset.intentEval)];
+          if (!it) return;
+          switchTab('tools');
+          document.getElementById('chk-code').value = it.code;
+          document.getElementById('chk-price').value = it.targetBuy || it.ma20;
+          document.getElementById('chk-eval-btn').click();
+        });
+      });
+
+      grid.querySelectorAll('.intent-chart-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const it = intentStocks[Number(b.dataset.intentChart)];
+          if (!it) return;
+          document.getElementById('search-input').value = it.code;
+          handleAnalyzeAction();
+        });
+      });
+
+      grid.querySelectorAll('.intent-ai-btn').forEach(b => {
+        b.addEventListener('click', async () => {
+          const i = Number(b.dataset.intentAi);
+          const it = intentStocks[i];
+          if (!it) return;
+          const provider = document.getElementById('ai-provider-select').value;
+          const modelId = document.getElementById('ai-model-select').value;
+          let apiKey = '';
+          try { apiKey = localStorage.getItem(provider === 'gemini' ? 'dsa_gemini_key' : 'dsa_deepseek_key') || ''; } catch (e) {}
+          if (!apiKey) {
+            showToast('请先在「AI 问股」中填入并保存 Gemini 或 DeepSeek Key');
+            return;
+          }
+          b.disabled = true; b.textContent = '分析中...';
+          try {
+            const prompt = `请用简洁中文（200字以内）为A股新手分析意向标的 ${it.name}(${it.code})：1)公司核心业务与所属主线；2)结合当前现价${it.latest}、MA5=${it.ma5}、MA20=${it.ma20}、MA60=${it.ma60}、20日分位${it.pos}%，判断当前处于什么位置；3)明确给出什么价位适合分批入手及主要风险。`;
+            let reply = '';
+            if (provider === 'gemini') {
+              const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+              const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: 0.4 } }) });
+              const d = await r.json().catch(() => ({}));
+              if (!r.ok) throw new Error(d.error && d.error.message || r.status);
+              reply = d.candidates[0].content.parts.map(p => p.text || '').join('');
+            } else {
+              const r = await fetch('https://api.deepseek.com/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` }, body: JSON.stringify({ model: modelId, messages: [{ role: 'user', content: prompt }], temperature: 0.4 }) });
+              const d = await r.json().catch(() => ({}));
+              if (!r.ok) throw new Error(d.error && d.error.message || r.status);
+              reply = d.choices[0].message.content;
+            }
+            it.aiNote = reply;
+            saveIntentStocks();
+            renderIntentStocks();
+            showToast(`已生成 ${it.name} 的 AI 公司行情分析`);
+          } catch (err) {
+            b.disabled = false; b.textContent = '🤖 AI公司分析';
+            showToast(`AI 分析失败：${String(err.message || err).slice(0, 60)}`);
+          }
+        });
+      });
+    }
+
+    document.getElementById('add-intent-btn').addEventListener('click', async () => {
+      const code = document.getElementById('intent-code-input').value.replace(/[^0-9]/g, '');
+      const customTarget = Number(document.getElementById('intent-target-input').value) || 0;
+      const reason = document.getElementById('intent-reason-input').value.trim();
+      if (code.length !== 6) { showToast('请输入正确的 6 位股票或基金代码'); return; }
+      const btn = document.getElementById('add-intent-btn');
+      btn.disabled = true; btn.textContent = '拉取中...';
+      const [live, extra] = await Promise.all([fetchLiveStockByCode(code), fetchExtraRiskData(code)]);
+      btn.disabled = false; btn.textContent = '添加意向';
+      if (!live) { showToast(`未能拉取 ${code} 行情，请检查代码`); return; }
+      const entry = {
+        code: live.code, name: live.name, latest: live.latest, dayChg: live.dayChg,
+        ma5: live.ma5, ma20: live.ma20, ma60: live.ma60 || live.ma20,
+        hi20: live.hi20, lo20: live.lo20, lo60: live.lo60 || live.lo20,
+        pos: live.pos, bias20: live.bias20, volSignal: live.volSignal || '温和震荡', pe: live.pe, pb: live.pb, mktCap: live.mktCap, turnover: live.turnover, amp: live.amp, liveVolRatio: live.liveVolRatio, amountYi: live.amountYi, hi52: live.hi52, lo52: live.lo52, pos52: live.pos52, limitUp: live.limitUp, limitDown: live.limitDown, flow5dLabel: live.flow5dLabel, unlockText: extra.unlockText, forecastText: extra.forecastText,
+        targetBuy: customTarget > 0 ? customTarget : Number(Math.min(live.ma5, live.ma20).toFixed(3)),
+        reason, aiNote: ''
+      };
+      const exIdx = intentStocks.findIndex(x => x.code === code);
+      if (exIdx >= 0) intentStocks[exIdx] = { ...intentStocks[exIdx], ...entry, aiNote: intentStocks[exIdx].aiNote || '' };
+      else intentStocks.unshift(entry);
+      saveIntentStocks();
+      renderIntentStocks();
+      document.getElementById('intent-code-input').value = '';
+      document.getElementById('intent-target-input').value = '';
+      document.getElementById('intent-reason-input').value = '';
+      showToast(`已将 ${live.name}（${live.code}）加入意向股票池`);
+    });
+
+    document.getElementById('refresh-intent-btn').addEventListener('click', async () => {
+      if (!intentStocks.length) { showToast('意向股票池为空'); return; }
+      const btn = document.getElementById('refresh-intent-btn');
+      btn.disabled = true; btn.textContent = '刷新中...';
+      let ok = 0;
+      for (let i = 0; i < intentStocks.length; i++) {
+        const [live, extra] = await Promise.all([fetchLiveStockByCode(intentStocks[i].code), fetchExtraRiskData(intentStocks[i].code)]);
+        if (live) {
+          intentStocks[i] = {
+            ...intentStocks[i],
+            name: live.name, latest: live.latest, dayChg: live.dayChg,
+            ma5: live.ma5, ma20: live.ma20, ma60: live.ma60 || live.ma20,
+            hi20: live.hi20, lo20: live.lo20, lo60: live.lo60 || live.lo20,
+            pos: live.pos, bias20: live.bias20, volSignal: live.volSignal || '温和震荡'
+          };
+          ok++;
+        }
+      }
+      saveIntentStocks();
+      renderIntentStocks();
+      btn.disabled = false; btn.textContent = '一键刷新全部实时价';
+      showToast(`已刷新 ${ok}/${intentStocks.length} 只意向股票的实时股价与均线`);
+    });
+
+    document.getElementById('clear-intent-btn').addEventListener('click', () => {
+      intentStocks = [];
+      saveIntentStocks();
+      renderIntentStocks();
+      showToast('已清空意向股票池');
+    });
+
+    renderIntentStocks();
     tryLoadLiveDataJson();
     if (window.lucide) lucide.createIcons();
   </script>
