@@ -1,90 +1,96 @@
 {
-  "updated_at": "2026-12-08 12:37:57",
+  "updated_at": "2026-12-08 13:27:12",
   "indices": [
     {
       "code": "000001",
       "name": "上证指数",
-      "price": 3632.99,
-      "pct": 0.9,
-      "amt_yi": 4549.528
+      "price": 3630.74,
+      "pct": 0.84,
+      "amt_yi": 5468.566
     },
     {
-      "code": "000300",
-      "name": "沪深300",
-      "price": 4015.48,
-      "pct": 0.54,
-      "amt_yi": 2342.151
+      "code": "399001",
+      "name": "深证成指",
+      "price": 10732.35,
+      "pct": 1.26,
+      "amt_yi": 6003.494
     },
     {
       "code": "399006",
       "name": "创业板指",
-      "price": 2346.22,
-      "pct": 1.96,
-      "amt_yi": 2214.817
+      "price": 2330.45,
+      "pct": 1.28,
+      "amt_yi": 2670.906
     },
     {
       "code": "000688",
       "name": "科创50",
-      "price": 1369.17,
-      "pct": 3.07,
-      "amt_yi": 589.422
+      "price": 1366.19,
+      "pct": 2.85,
+      "amt_yi": 760.784
     }
   ],
   "breadth": {
-    "up": 39,
-    "down": 18,
-    "total": 57
+    "up": 5127,
+    "down": 410,
+    "total": 5608
   },
   "top_industries": [
     {
-      "industry": "人形机器人",
-      "avg_pct": 4.4,
-      "leader": "绿的谐波",
-      "leader_pct": 7.55
+      "industry": "人形机器人/自动化",
+      "avg_pct": 3.77,
+      "leader": "华辰装备",
+      "leader_pct": 20.01
     },
     {
-      "industry": "有色/黄金资源",
-      "avg_pct": 3.85,
-      "leader": "中金黄金",
-      "leader_pct": 5.7
+      "industry": "军工/航天",
+      "avg_pct": 3.33,
+      "leader": "广联航空",
+      "leader_pct": 9.87
     },
     {
-      "industry": "PCB/电子",
-      "avg_pct": 2.87,
-      "leader": "沪电股份",
-      "leader_pct": 4.33
-    },
-    {
-      "industry": "AI算力/CPO",
-      "avg_pct": 2.47,
-      "leader": "天孚通信",
-      "leader_pct": 6.54
+      "industry": "化工/新材料",
+      "avg_pct": 3.17,
+      "leader": "仁信新材",
+      "leader_pct": 10.2
     },
     {
       "industry": "半导体/芯片",
-      "avg_pct": 1.15,
-      "leader": "中芯国际",
-      "leader_pct": 2.48
+      "avg_pct": 3.01,
+      "leader": "敏芯股份",
+      "leader_pct": 19.32
+    },
+    {
+      "industry": "PCB/消费电子",
+      "avg_pct": 2.96,
+      "leader": "航亚科技",
+      "leader_pct": 15.75
+    },
+    {
+      "industry": "机械/制造/纺织",
+      "avg_pct": 2.8,
+      "leader": "襄阳轴承",
+      "leader_pct": 10.01
     }
   ],
   "bottom_industries": [
     {
-      "industry": "券商/非银",
-      "avg_pct": 0.24,
-      "leader": "东方财富",
-      "leader_pct": 0.82
+      "industry": "传媒/软件/互联网",
+      "avg_pct": 1.81,
+      "leader": "艾融软件",
+      "leader_pct": 8.55
     },
     {
-      "industry": "消费/白酒",
-      "avg_pct": -0.47,
-      "leader": "中国中免",
-      "leader_pct": 1.17
+      "industry": "电力/公用/交运",
+      "avg_pct": 1.46,
+      "leader": "京源环保",
+      "leader_pct": 6.17
     },
     {
-      "industry": "银行/央企红利",
-      "avg_pct": -1.35,
-      "leader": "中国移动",
-      "leader_pct": -0.32
+      "industry": "银行/金融",
+      "avg_pct": 0.99,
+      "leader": "ST新华锦",
+      "leader_pct": 9.96
     }
   ]
 }
