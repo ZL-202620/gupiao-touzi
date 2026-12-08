@@ -17,30 +17,59 @@ INDICES = [
     ("sz399006", "创业板指"),
 ]
 
-UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
-BJ_TZ = timezone(timedelta(hours=8))
+WSCN_CHANNELS = [
+    ("global-channel", "全球", 35),
+    ("us-stock-channel", "美股", 25),
+    ("a-stock-channel", "A股", 35),
+    ("tech-channel", "科技", 20),
+]
 
-SIGNAL_RULES = [
-    {
-        "cat": "macro",
-        "tag": "宏观政策 · 自动归类",
-        "keywords": ["央行", "降准", "降息", "财政", "政策", "消费", "内需", "地产", "政治局", "发改委", "证监会", "国务院", "GDP", "PMI", "社融", "LPR", "通胀", "CPI", "关税", "贸易", "汇率", "人民币", "化债", "国债", "以旧换新"],
-        "etfs": [
-            {"code": "159928", "name": "消费ETF"},
-            {"code": "510310", "name": "沪深300ETF"},
-            {"code": "510880", "name": "红利ETF"},
-        ],
-        "stocks": [
-            {"code": "600519", "name": "贵州茅台"},
-            {"code": "000333", "name": "美的集团"},
-            {"code": "601318", "name": "中国平安"},
-        ],
-        "warning": "政策与宏观催化易出现高开冲高，建议先核对对应 ETF 近 20 日分位，切忌情绪脉冲时追高。",
-    },
+IMPACT_BOOST_WORDS = [
+    "涨停", "大涨", "大跌", "暴涨", "暴跌", "飙升", "异动", "拉升",
+    "业绩", "预增", "净利润", "营收", "财报", "订单", "中标", "批量出货",
+    "扩产", "产能", "量产", "交付", "突破", "获批", "受理", "临床",
+    "并购", "重组", "回购", "增持", "减持", "定增", "分红",
+    "降准", "降息", "补贴", "关税", "制裁", "出口管制", "目标价", "评级", "涨价",
+]
+
+SECTOR_RULES = [
     {
         "cat": "tech",
-        "tag": "科技产业 · 自动归类",
-        "keywords": ["AI", "人工智能", "算力", "芯片", "半导体", "GPU", "大模型", "机器人", "光模块", "CPO", "PCB", "华为", "昇腾", "英伟达", "OpenAI", "科技", "低空", "自动驾驶", "新能源", "锂电", "光伏", "储能", "消费电子", "苹果", "量子"],
+        "sectorLabel": "科技",
+        "tag": "科技/机器人 · 全球映射",
+        "keywords": ["马斯克", "Optimus", "人形机器人", "机器人", "具身智能", "灵巧手", "英伟达", "OpenAI", "Anthropic", "AI", "人工智能", "算力", "芯片", "半导体", "存储芯片", "光通信", "光模块", "CPO", "1.6T", "3.2T", "PCB", "交换机", "GPU", "大模型", "华为", "昇腾", "量子", "苹果", "台积电", "博通", "消费电子", "晶圆", "光刻机"],
+        "sub_themes": [
+            {
+                "keywords": ["机器人", "人形机器人", "马斯克", "Optimus", "具身智能", "灵巧手"],
+                "tag": "科技/机器人 · 马斯克映射",
+                "etfs": [
+                    {"code": "562500", "name": "机器人ETF"},
+                    {"code": "159819", "name": "人工智能ETF"},
+                    {"code": "515250", "name": "智能汽车ETF"},
+                ],
+                "stocks": [
+                    {"code": "002050", "name": "三花智控"},
+                    {"code": "601689", "name": "拓普集团"},
+                    {"code": "688017", "name": "绿的谐波"},
+                ],
+                "warning": "机器人板块受海外催化弹性极大、日内波动剧烈，切忌大涨当日盲目追高，关注回踩 5 日/10 日均线机会。",
+            },
+            {
+                "keywords": ["英伟达", "光通信", "光模块", "CPO", "1.6T", "3.2T", "PCB", "交换机", "存储芯片"],
+                "tag": "科技/硬件 · 海外AI映射",
+                "etfs": [
+                    {"code": "515880", "name": "通信ETF"},
+                    {"code": "512480", "name": "半导体ETF"},
+                    {"code": "159819", "name": "人工智能ETF"},
+                ],
+                "stocks": [
+                    {"code": "300308", "name": "中际旭创"},
+                    {"code": "002463", "name": "沪电股份"},
+                    {"code": "300502", "name": "新易盛"},
+                ],
+                "warning": "海外算力硬件链与美股高度联动，需防范美股夜盘波动带来的次日高开低走，结合量比与均线分批应对。",
+            },
+        ],
         "etfs": [
             {"code": "512480", "name": "半导体ETF"},
             {"code": "159819", "name": "人工智能ETF"},
@@ -54,22 +83,179 @@ SIGNAL_RULES = [
         "warning": "科技成长弹性高、日内振幅大，重点观察 5 日/20 日均线承接与量比变化，避免高位接飞刀。",
     },
     {
-        "cat": "hedge",
-        "tag": "避险/资金 · 自动归类",
-        "keywords": ["黄金", "金价", "贵金属", "避险", "美联储", "非农", "美债", "美元", "原油", "油价", "地缘", "军工", "红利", "高股息", "银行", "煤炭", "电力", "有色", "铜", "稀土", "外资", "北向", "美股", "日经", "港股"],
+        "cat": "newenergy",
+        "sectorLabel": "新能源",
+        "tag": "新能源/智驾 · 锂电光伏",
+        "keywords": ["新能源", "新能源汽车", "电动车", "特斯拉", "比亚迪", "宁德时代", "固态电池", "锂电", "锂电池", "动力电池", "光伏", "硅料", "组件", "储能", "风电", "自动驾驶", "智能驾驶", "智驾", "充电桩", "乘用车", "插混", "岚图", "蔚来", "理想", "小鹏", "问界"],
+        "etfs": [
+            {"code": "515030", "name": "新能源车ETF"},
+            {"code": "561910", "name": "电池ETF"},
+            {"code": "515790", "name": "光伏ETF"},
+        ],
+        "stocks": [
+            {"code": "300750", "name": "宁德时代"},
+            {"code": "002594", "name": "比亚迪"},
+            {"code": "300274", "name": "阳光电源"},
+        ],
+        "warning": "新能源与智驾链条分化明显，优先看排产改善、固态电池与头部储能出海方向，规避产能过剩弱势股。",
+    },
+    {
+        "cat": "medical",
+        "sectorLabel": "医疗",
+        "tag": "医疗医药 · 创新药/器械",
+        "keywords": ["医药", "医疗", "创新药", "药监局", "国家药监局", "制药", "药品", "医保", "集采", "生物医药", "生物制药", "CXO", "医疗器械", "疫苗", "ADC", "GLP-1", "减肥药", "临床", "FDA", "医院", "中药", "注射液", "新药", "药企", "PhRMA"],
+        "etfs": [
+            {"code": "512170", "name": "医疗ETF"},
+            {"code": "159992", "name": "创新药ETF"},
+            {"code": "512010", "name": "医药ETF"},
+        ],
+        "stocks": [
+            {"code": "600276", "name": "恒瑞医药"},
+            {"code": "300760", "name": "迈瑞医疗"},
+            {"code": "603259", "name": "药明康德"},
+        ],
+        "warning": "医药板块受政策审批、集采与海外临床数据影响大，脉冲行情后常有回踩，宜逢低分批关注龙头。",
+    },
+    {
+        "cat": "consumer",
+        "sectorLabel": "消费",
+        "tag": "消费内需 · 品牌/零售",
+        "keywords": ["消费", "白酒", "食品", "饮料", "家电", "以旧换新", "内需", "餐饮", "旅游", "免税", "零售", "社零", "电商", "外卖", "茅台", "五粮液", "促消费", "补贴", "酒企", "商超", "酒店", "文旅", "国补", "消费品"],
+        "etfs": [
+            {"code": "159928", "name": "消费ETF"},
+            {"code": "512690", "name": "酒ETF"},
+            {"code": "159996", "name": "家电ETF"},
+        ],
+        "stocks": [
+            {"code": "600519", "name": "贵州茅台"},
+            {"code": "000333", "name": "美的集团"},
+            {"code": "000858", "name": "五粮液"},
+        ],
+        "warning": "消费板块易受政策补贴与节日数据脉冲驱动，注意核对近 20 日分位，切忌高开冲高时追买。",
+    },
+    {
+        "cat": "finance",
+        "sectorLabel": "金融",
+        "tag": "金融政策 · 券商/银行/宏观",
+        "keywords": ["央行", "降准", "降息", "财政", "证监会", "证券业协会", "券商", "证券", "银行", "保险", "并购重组", "国债", "社融", "LPR", "通胀", "CPI", "汇率", "人民币", "化债", "美联储", "非农", "欧央行", "日本央行", "政治局", "国务院", "发改委", "IPO", "两融", "融资余额", "金融", "利率", "资本市场", "公募", "基金"],
+        "etfs": [
+            {"code": "512880", "name": "证券ETF"},
+            {"code": "512800", "name": "银行ETF"},
+            {"code": "510310", "name": "沪深300ETF"},
+        ],
+        "stocks": [
+            {"code": "600030", "name": "中信证券"},
+            {"code": "300059", "name": "东方财富"},
+            {"code": "601318", "name": "中国平安"},
+        ],
+        "warning": "金融与政策线节奏快、拉升集中，券商弹性高但持续性看成交额，银行保险宜作为稳健底仓。",
+    },
+    {
+        "cat": "defense",
+        "sectorLabel": "军工",
+        "tag": "军工/低空/商业航天",
+        "keywords": ["军工", "国防", "航母", "战斗机", "导弹", "无人机", "低空经济", "低空", "eVTOL", "商业航天", "航天", "火箭", "卫星", "星链", "SpaceX", "波音", "空客", "航空发动", "军贸", "地缘", "冲突", "停火"],
+        "etfs": [
+            {"code": "512660", "name": "军工ETF"},
+            {"code": "512670", "name": "国防ETF"},
+            {"code": "512810", "name": "军工龙头ETF"},
+        ],
+        "stocks": [
+            {"code": "600760", "name": "中航沈飞"},
+            {"code": "600893", "name": "航发动力"},
+            {"code": "600118", "name": "中国卫星"},
+        ],
+        "warning": "军工与商业航天主题波动快、事件驱动特征强，忌在情绪高潮追板，关注有实质订单兑现的龙头。",
+    },
+    {
+        "cat": "dividend",
+        "sectorLabel": "红利",
+        "tag": "央企红利 · 公用事业",
+        "keywords": ["红利", "高股息", "分红", "央企", "国企改革", "国资委", "市值管理", "电力", "水电", "核电", "火电", "电网", "特高压", "运营商", "中国移动", "中国电信", "中国联通", "铁路", "高速公路", "公用事业"],
+        "etfs": [
+            {"code": "561580", "name": "央企红利ETF"},
+            {"code": "510880", "name": "红利ETF"},
+            {"code": "159611", "name": "电力ETF"},
+        ],
+        "stocks": [
+            {"code": "600900", "name": "长江电力"},
+            {"code": "600941", "name": "中国移动"},
+            {"code": "601088", "name": "中国神华"},
+        ],
+        "warning": "央企红利与公用事业适合作为震荡市压舱石，宜在成长股亢奋、红利回调时逆向分批配置。",
+    },
+    {
+        "cat": "hstech",
+        "sectorLabel": "港股科技",
+        "tag": "AI应用/传媒 · 恒生科技",
+        "keywords": ["港股", "恒生科技", "恒指", "腾讯", "阿里", "阿里巴巴", "百度", "字节", "豆包", "快手", "京东", "美团", "小米", "滴滴", "斗鱼", "网易", "游戏版号", "游戏", "影视", "传媒", "短剧", "SaaS", "AI应用", "互联网", "中概股"],
+        "etfs": [
+            {"code": "513180", "name": "恒生科技ETF"},
+            {"code": "512980", "name": "传媒ETF"},
+            {"code": "159869", "name": "游戏ETF"},
+        ],
+        "stocks": [
+            {"code": "300418", "name": "昆仑万维"},
+            {"code": "002555", "name": "三七互娱"},
+            {"code": "688111", "name": "金山办公"},
+        ],
+        "warning": "港股科技与 AI 应用受外资流动性与大厂财报影响显著，注意防范汇率与美债收益率波动。",
+    },
+    {
+        "cat": "property",
+        "sectorLabel": "地产基建",
+        "tag": "地产/基建 · 稳增长链",
+        "keywords": ["房地产", "地产", "楼市", "房价", "限购", "房贷", "城中村", "保障房", "土地出让", "土拍", "专项债", "基建", "水泥", "建材", "家居", "装修", "万科", "保利", "住建部", "二手房", "新房销售"],
+        "etfs": [
+            {"code": "512200", "name": "房地产ETF"},
+            {"code": "516950", "name": "基建ETF"},
+            {"code": "159745", "name": "建材ETF"},
+        ],
+        "stocks": [
+            {"code": "600048", "name": "保利发展"},
+            {"code": "000002", "name": "万科A"},
+            {"code": "600585", "name": "海螺水泥"},
+        ],
+        "warning": "地产基建以政策博弈为主，脉冲持续性取决于销售与化债数据兑现，建议快进快出、控制仓位。",
+    },
+    {
+        "cat": "cycle",
+        "sectorLabel": "化工航运",
+        "tag": "化工/航运 · 涨价出海",
+        "keywords": ["化工", "涨价函", "涨价", "制冷剂", "磷化工", "化纤", "聚氨酯", "MDI", "TDI", "农药", "化肥", "航运", "集运", "SCFI", "欧线", "运费", "港口", "造船", "船舶", "出口", "出海", "工程机械", "挖掘机", "关税"],
+        "etfs": [
+            {"code": "159870", "name": "化工ETF"},
+            {"code": "516020", "name": "化工龙头ETF"},
+            {"code": "560280", "name": "工程机械ETF"},
+        ],
+        "stocks": [
+            {"code": "600309", "name": "万华化学"},
+            {"code": "601919", "name": "中远海控"},
+            {"code": "600031", "name": "三一重工"},
+        ],
+        "warning": "顺周期涨价与航运出海需紧盯现货报价与运价高频拐点，避免在景气高点接盘。",
+    },
+    {
+        "cat": "resource",
+        "sectorLabel": "资源避险",
+        "tag": "黄金/有色 · 资源避险",
+        "keywords": ["黄金", "金价", "白银", "贵金属", "避险", "美债", "美元", "原油", "油价", "OPEC", "煤炭", "焦煤", "有色", "铜", "铜价", "铝", "稀土", "锂矿", "碳酸锂", "大宗商品", "外资", "北向", "美股", "日经", "Kospi", "摩根大通", "高盛"],
         "etfs": [
             {"code": "518880", "name": "黄金ETF"},
-            {"code": "510880", "name": "红利ETF"},
-            {"code": "512660", "name": "军工ETF"},
+            {"code": "512400", "name": "有色金属ETF"},
+            {"code": "515220", "name": "煤炭ETF"},
         ],
         "stocks": [
             {"code": "600547", "name": "山东黄金"},
             {"code": "601899", "name": "紫金矿业"},
-            {"code": "600900", "name": "长江电力"},
+            {"code": "603993", "name": "洛阳钼业"},
         ],
-        "warning": "避险与红利方向适合作为底仓对冲波动，宜分批低吸或定投，不宜追涨单日大阳线。",
+        "warning": "资源与贵金属受国际商品价格与美元周期影响大，适合作为组合对冲底仓，分批低吸不追单日大阳。",
     },
 ]
+
+UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
+BJ_TZ = timezone(timedelta(hours=8))
 
 
 def http_json(url: str):
@@ -100,26 +286,57 @@ def fetch_market():
     return {"indices": out, "mood": mood, "moodTone": tone}
 
 
-def fetch_live_news(limit: int = 15):
-    # Primary: WallstreetCN A-share live channel
-    try:
-        data = http_json(f"https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=a-stock-channel&limit={limit}")
-        items = data.get("data", {}).get("items", [])
-        news = []
-        for it in items:
-            ts = it.get("display_time")
-            t_str = datetime.fromtimestamp(ts, BJ_TZ).strftime("%m-%d %H:%M") if ts else ""
-            title = (it.get("title") or "").strip().replace("\n", " ")
-            content = (it.get("content_text") or "").strip().replace("\n", " ")
-            text = f"【{title}】{content}" if title and title not in content else (content or title)
-            if text:
-                news.append({"time": t_str, "text": text[:180]})
-        if news:
-            return news
-    except Exception:
-        pass
+def classify_item(text: str):
+    lower = text.lower()
+    best_cat, best_label, best_score = "general", "", 0
+    for rule in SECTOR_RULES:
+        score = sum(1 for kw in rule["keywords"] if kw.lower() in lower)
+        if score > best_score:
+            best_score = score
+            best_cat = rule["cat"]
+            best_label = rule["sectorLabel"]
+    impact = sum(1 for kw in IMPACT_BOOST_WORDS if kw.lower() in lower)
+    return best_cat, best_label, best_score, impact
 
-    # Fallback: Sina Finance 7x24 live feed
+
+def fetch_live_news(limit: int = 80):
+    merged = []
+    seen = set()
+    for ch, label, ch_limit in WSCN_CHANNELS:
+        try:
+            data = http_json(f"https://api-one-wscn.awtmt.com/apiv1/content/lives?channel={ch}&limit={ch_limit}")
+            items = data.get("data", {}).get("items", [])
+            for it in items:
+                ts = it.get("display_time") or 0
+                t_str = datetime.fromtimestamp(ts, BJ_TZ).strftime("%m-%d %H:%M") if ts else ""
+                title = (it.get("title") or "").strip().replace("\n", " ")
+                content = (it.get("content_text") or "").strip().replace("\n", " ")
+                text = f"【{title}】{content}" if title and title not in content else (content or title)
+                if not text:
+                    continue
+                dedup_key = text[:42]
+                if dedup_key in seen:
+                    continue
+                seen.add(dedup_key)
+                cat, sec_label, sec_score, impact = classify_item(text)
+                merged.append({
+                    "ts": ts,
+                    "time": t_str,
+                    "channel": label,
+                    "cat": cat,
+                    "sector": sec_label,
+                    "score": sec_score * 2 + impact,
+                    "text": text[:180],
+                })
+        except Exception:
+            pass
+
+    if merged:
+        impactful = [x for x in merged if x["score"] > 0]
+        pool = impactful if len(impactful) >= 16 else merged
+        pool.sort(key=lambda x: x["ts"], reverse=True)
+        return pool[:limit]
+
     try:
         data = http_json(f"https://zhibo.sina.com.cn/api/zhibo/feed?page=1&page_size={limit}&zhibo_id=152&tag_id=0&dire=f&dpc=1")
         items = data.get("result", {}).get("data", {}).get("feed", {}).get("list", [])
@@ -129,50 +346,70 @@ def fetch_live_news(limit: int = 15):
             t_str = ct[5:16] if len(ct) >= 16 else ct
             text = (it.get("rich_text") or "").strip().replace("\n", " ")
             if text:
-                news.append({"time": t_str, "text": text[:180]})
+                cat, sec_label, sec_score, impact = classify_item(text)
+                news.append({"ts": 0, "time": t_str, "channel": "全球", "cat": cat, "sector": sec_label, "score": sec_score * 2 + impact, "text": text[:180]})
         return news
     except Exception:
         return []
 
 
-def build_news_signals(live_news: list, date_str: str):
+def build_news_signals(all_news: list, date_str: str):
     signals = []
     used_indices = set()
-    for rule in SIGNAL_RULES:
+    for rule in SECTOR_RULES:
         best_idx = -1
         best_score = 0
-        for idx, item in enumerate(live_news):
+        for idx, item in enumerate(all_news):
             if idx in used_indices:
                 continue
             txt = item.get("text", "")
-            score = sum(1 for kw in rule["keywords"] if kw.lower() in txt.lower())
+            lower = txt.lower()
+            kw_hits = sum(1 for kw in rule["keywords"] if kw.lower() in lower)
+            if kw_hits <= 0:
+                continue
+            impact_hits = sum(1 for kw in IMPACT_BOOST_WORDS if kw.lower() in lower)
+            score = kw_hits * 3 + impact_hits
             if score > best_score:
                 best_score = score
                 best_idx = idx
-        if best_idx == -1:
-            for idx in range(len(live_news)):
-                if idx not in used_indices:
-                    best_idx = idx
-                    break
-        if best_idx >= 0:
+
+        tag = rule["tag"]
+        etfs = rule["etfs"]
+        stocks = rule["stocks"]
+        warning = rule["warning"]
+        has_news = best_idx >= 0
+
+        if has_news:
             used_indices.add(best_idx)
-            chosen = live_news[best_idx]
+            chosen = all_news[best_idx]
             raw = chosen.get("text", "")
+            ch_lbl = chosen.get("channel") or "快讯"
             title = raw[:36] + ("..." if len(raw) > 36 else "")
-            logic = f"[{chosen.get('time', date_str[5:])}] {raw}"
+            logic = f"[{ch_lbl} · {chosen.get('time', date_str[5:])}] {raw}"
+            for sub in rule.get("sub_themes", []):
+                if any(kw.lower() in raw.lower() for kw in sub["keywords"]):
+                    tag = sub["tag"]
+                    etfs = sub["etfs"]
+                    stocks = sub["stocks"]
+                    warning = sub["warning"]
+                    break
         else:
-            title = f"{date_str} 暂无显著新增催化，保持常规观察"
-            logic = "当前时段未捕捉到高强度新催化，建议结合盘中实时快讯按钮随时刷新。"
+            title = f"{date_str} {rule['sectorLabel']}板块暂无高强度新催化"
+            logic = f"本轮抓取的国内外快讯中暂未出现{rule['sectorLabel']}板块重大异动消息，可点「立即拉取最新快讯」随时刷新。"
 
         signals.append({
             "cat": rule["cat"],
-            "tag": rule["tag"],
+            "tag": tag,
+            "hasNews": has_news,
             "title": title,
             "logic": logic,
-            "etfs": rule["etfs"],
-            "stocks": rule["stocks"],
-            "warning": rule["warning"],
+            "etfs": etfs,
+            "stocks": stocks,
+            "warning": warning,
         })
+
+    # Place sectors with real matched news first
+    signals.sort(key=lambda s: (0 if s["hasNews"] else 1))
     return signals
 
 
@@ -253,11 +490,14 @@ def fetch_kline(code: str, name: str, sectors: list):
 
 def main():
     market = fetch_market()
-    all_news = fetch_live_news(15)
+    all_news = fetch_live_news(80)
     bj_dt = datetime.now(BJ_TZ)
     bj_now = bj_dt.strftime("%Y-%m-%d %H:%M")
     bj_date = bj_dt.strftime("%Y-%m-%d")
-    live_news = all_news[:10]
+    live_news = [
+        {"time": x["time"], "channel": x["channel"], "cat": x["cat"], "sector": x["sector"], "text": x["text"]}
+        for x in all_news[:24]
+    ]
     news_signals = build_news_signals(all_news, bj_date)
     stocks = [fetch_kline(c, n, s) for c, n, s in DEFAULT_STOCKS]
     out = {
@@ -271,7 +511,8 @@ def main():
     out_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
-    print(f"Updated {out_path}: {len(stocks)} stocks, {len(market['indices'])} indices, {len(live_news)} news, {len(news_signals)} signals at {bj_now}")
+    matched_cnt = sum(1 for s in news_signals if s.get("hasNews"))
+    print(f"Updated {out_path}: {len(stocks)} stocks, {len(market['indices'])} indices, {len(live_news)} news, {len(news_signals)} sectors ({matched_cnt} matched today) at {bj_now}")
 
 
 if __name__ == "__main__":
