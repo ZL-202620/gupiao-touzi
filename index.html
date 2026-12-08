@@ -154,7 +154,7 @@
         </div>
         <div>
           <div class="text-base font-bold tracking-tight">早日发发发</div>
-          <div id="data-date-badge" class="text-[11px] text-slate-400">2026-12-07 收盘版</div>
+          <div id="data-date-badge" class="text-[11px] text-slate-400">2026-12-08 实时版</div>
         </div>
       </div>
 
@@ -486,7 +486,7 @@
       <section id="tab-news" class="tab-panel hidden space-y-4">
         <div class="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
           <div>
-            <h2 class="text-base font-bold">2026-12-07 实时消息 → 利好板块传导雷达</h2>
+            <h2 id="news-radar-title" class="text-base font-bold">2026-12-08 实时消息 → 利好板块传导雷达</h2>
             <p class="text-xs text-slate-500">自动过滤盘中噪音，只保留对板块有实质催化的宏观与产业信号</p>
           </div>
           <div id="news-filters" class="flex flex-wrap gap-2">
@@ -522,7 +522,7 @@
               <i data-lucide="radio" class="h-4 w-4 text-rose-500"></i>
               <span>每日自动同步财经快讯（点右侧按钮一键 AI 拆解）</span>
             </h3>
-            <span id="live-news-time" class="text-[11px] text-slate-400">随 GitHub Actions 自动更新</span>
+            <div class="flex items-center gap-2"><span id="live-news-time" class="text-[11px] text-slate-400">同步于 2026-12-08 17:45</span><button id="refresh-live-news-btn" type="button" class="inline-flex items-center gap-1 rounded-lg bg-sky-500/10 px-2.5 py-1 text-[11px] font-medium text-sky-600 transition hover:bg-sky-500 hover:text-white dark:text-sky-400"><i data-lucide="refresh-cw" class="h-3 w-3"></i><span>立即拉取最新快讯</span></button></div>
           </div>
           <div id="live-news-list" class="mt-3 space-y-2 text-xs"></div>
         </div>
@@ -1010,59 +1010,113 @@
       }
     ];
 
-    const NEWS_SIGNALS = [
+    let NEWS_SIGNALS = [
+  {
+    "cat": "macro",
+    "tag": "宏观政策 · 自动归类",
+    "title": "【国家药监局局长黄果会见美国药品研究与制造企业协会全球董事会主席戴福睿】...",
+    "logic": "[12-08 17:22] 【国家药监局局长黄果会见美国药品研究与制造企业协会全球董事会主席戴福睿】国家药品监督管理局局长黄果12月8日上午在京会见了美国药品研究与制造企业协会（PhRMA）全球董事会主席戴福睿先生和PhRMA全球首席执行官康瑞泽先生一行。黄果表示，中国国家药监局正在全力打造适应产业发展规模、匹配创新研发需求、具有国际竞争力的现代化监管体系，进一步完善企业可执行、可预期",
+    "etfs": [
       {
-        cat: 'macro',
-        tag: '宏观政策 · 高影响',
-        title: '政治局会议分析研究 2027 年经济工作：扩内需、稳地产、双宽基调',
-        logic: '明确更加积极的财政政策与适度宽松的货币政策，把培育内需潜力与消费扩容提质放在突出位置，并提出稳住房地产市场、完善资本市场稳市机制。',
-        etfs: [
-          { code: '159928', name: '消费ETF' },
-          { code: '512690', name: '酒ETF' },
-          { code: '510310', name: '沪深300ETF' }
-        ],
-        stocks: [
-          { code: '600519', name: '贵州茅台' },
-          { code: '000858', name: '五粮液' },
-          { code: '000333', name: '美的集团' }
-        ],
-        warning: '消费板块今日已率先脉冲大涨，159928 处于 20 日 100% 位置，切忌早盘追高，等回踩均线再分批关注。'
+        "code": "159928",
+        "name": "消费ETF"
       },
       {
-        cat: 'tech',
-        tag: '科技产业 · 分化信号',
-        title: '国产 GPU 两万卡集群点亮 vs 美股开启 23 小时交易制度',
-        logic: '摩尔线程 MTT S5000 实现单体 20000 卡交付点亮，强化国产算力自主可控；同时北美光模块链回调，美股延长交易时段或放大 A 股 AI 硬件日内波动。',
-        etfs: [
-          { code: '512480', name: '半导体ETF' },
-          { code: '588200', name: '科创芯片ETF' },
-          { code: '159819', name: '人工智能ETF' }
-        ],
-        stocks: [
-          { code: '688981', name: '中芯国际' },
-          { code: '688256', name: '寒武纪' },
-          { code: '688041', name: '海光信息' }
-        ],
-        warning: '半导体ETF 连跌 3 天正靠近 20 日均线（0.784），等缩量企稳再动手，不盲目在下跌途中接飞刀。'
+        "code": "510310",
+        "name": "沪深300ETF"
       },
       {
-        cat: 'hedge',
-        tag: '避险与安全 · 催化',
-        title: 'Anthropic/OpenAI 提前后量子密码迁移 + 美国 11 月非农走弱',
-        logic: '两大 AI 巨头将 PQC 迁移提前至 2027 上半年，倒逼金融与互联网安全系统升级；美国非农环比减 6000 个岗位削弱加息预期，支撑黄金价格走强。',
-        etfs: [
-          { code: '518880', name: '黄金ETF' },
-          { code: '517520', name: '黄金股ETF' },
-          { code: '159852', name: '软件ETF' }
-        ],
-        stocks: [
-          { code: '600547', name: '山东黄金' },
-          { code: '600988', name: '赤峰黄金' },
-          { code: '688027', name: '国盾量子' }
-        ],
-        warning: '黄金ETF 当前处于近 20 日 38.7% 中低位，刚站回均线，适合分批定投；网安/量子类弹性大，仅轻仓观察。'
+        "code": "510880",
+        "name": "红利ETF"
       }
-    ];
+    ],
+    "stocks": [
+      {
+        "code": "600519",
+        "name": "贵州茅台"
+      },
+      {
+        "code": "000333",
+        "name": "美的集团"
+      },
+      {
+        "code": "601318",
+        "name": "中国平安"
+      }
+    ],
+    "warning": "政策与宏观催化易出现高开冲高，建议先核对对应 ETF 近 20 日分位，切忌情绪脉冲时追高。"
+  },
+  {
+    "cat": "tech",
+    "tag": "科技产业 · 自动归类",
+    "title": "华立股份：12月4日、12月7日、12月8日连续3个交易日累计约33.8...",
+    "logic": "[12-08 17:19] 华立股份：12月4日、12月7日、12月8日连续3个交易日累计约33.86%，12月8日以涨停价收盘。公司不具备量子芯片、光量子整机或底层量子算法设计及自主研发能力，仅外购一台量子算力设备在智慧水务及环保等垂直场景开展技术应用与算力运营服务探索，业务处于市场推广初期，对营收及利润贡献极低。",
+    "etfs": [
+      {
+        "code": "512480",
+        "name": "半导体ETF"
+      },
+      {
+        "code": "159819",
+        "name": "人工智能ETF"
+      },
+      {
+        "code": "588200",
+        "name": "科创芯片ETF"
+      }
+    ],
+    "stocks": [
+      {
+        "code": "688981",
+        "name": "中芯国际"
+      },
+      {
+        "code": "300308",
+        "name": "中际旭创"
+      },
+      {
+        "code": "688041",
+        "name": "海光信息"
+      }
+    ],
+    "warning": "科技成长弹性高、日内振幅大，重点观察 5 日/20 日均线承接与量比变化，避免高位接飞刀。"
+  },
+  {
+    "cat": "hedge",
+    "tag": "避险/资金 · 自动归类",
+    "title": "【中国证券业协会召开国际业务专业委员会全体会议】11月27日，中国证券业...",
+    "logic": "[12-08 17:22] 【中国证券业协会召开国际业务专业委员会全体会议】11月27日，中国证券业协会国际业务专业委员会全体会议在北京召开。会议总结了2026年委员会在推动行业数据跨境和资金跨境、开展一流投行系列专题研究、组织提升跨境能力交流培训等方面的工作成果，并就国际业务中合规风控、垂直一体化管理的实践经验进行了交流讨论。 会议强调，委员会要持续深化思想引领，发挥好行业经验共享、",
+    "etfs": [
+      {
+        "code": "518880",
+        "name": "黄金ETF"
+      },
+      {
+        "code": "510880",
+        "name": "红利ETF"
+      },
+      {
+        "code": "512660",
+        "name": "军工ETF"
+      }
+    ],
+    "stocks": [
+      {
+        "code": "600547",
+        "name": "山东黄金"
+      },
+      {
+        "code": "601899",
+        "name": "紫金矿业"
+      },
+      {
+        "code": "600900",
+        "name": "长江电力"
+      }
+    ],
+    "warning": "避险与红利方向适合作为底仓对冲波动，宜分批低吸或定投，不宜追涨单日大阳线。"
+  }
+];
 
     let MARKET_STATE = {
       indices: [
@@ -1074,10 +1128,47 @@
       moodTone: 'amber'
     };
     let LIVE_NEWS = [
-      { time: '12-07 15:15', text: '中共中央政治局召开会议分析研究2027年经济工作，强调实施更加积极有效的财政政策和适度宽松的货币政策，培育和激发内需潜力。' },
-      { time: '12-07 12:26', text: '国产GPU龙头摩尔线程公告MTT S5000首次在单体智算集群实现20000卡交付点亮，国产算力板块逆势活跃。' },
-      { time: '12-07 10:00', text: '美股正式启动每天23小时交易制度，机构提示AI与半导体等全球联动紧密的板块日内波动或放大。' }
-    ];
+  {
+    "time": "12-08 17:22",
+    "text": "【国家药监局局长黄果会见美国药品研究与制造企业协会全球董事会主席戴福睿】国家药品监督管理局局长黄果12月8日上午在京会见了美国药品研究与制造企业协会（PhRMA）全球董事会主席戴福睿先生和PhRMA全球首席执行官康瑞泽先生一行。黄果表示，中国国家药监局正在全力打造适应产业发展规模、匹配创新研发需求、具有国际竞争力的现代化监管体系，进一步完善企业可执行、可预期"
+  },
+  {
+    "time": "12-08 17:22",
+    "text": "【中国证券业协会召开国际业务专业委员会全体会议】11月27日，中国证券业协会国际业务专业委员会全体会议在北京召开。会议总结了2026年委员会在推动行业数据跨境和资金跨境、开展一流投行系列专题研究、组织提升跨境能力交流培训等方面的工作成果，并就国际业务中合规风控、垂直一体化管理的实践经验进行了交流讨论。 会议强调，委员会要持续深化思想引领，发挥好行业经验共享、"
+  },
+  {
+    "time": "12-08 17:21",
+    "text": "【立方制药：控股子公司聚多卡醇注射液药品注册上市许可申请获受理】立方制药公告，控股子公司合肥诺瑞特制药有限公司收到国家药监局下发的聚多卡醇注射液（2ml:20mg、2ml:60mg）境内生产药品注册上市许可申请《受理通知书》。2ml:20mg规格适用于蜘蛛网样静脉的中心静脉、网状静脉及小静脉曲张的硬化治疗，2ml:60mg规格适用于中等大小至大静脉曲张硬化治"
+  },
+  {
+    "time": "12-08 17:21",
+    "text": "先惠技术：公司及控股子公司福建东恒自2026年7月17日至公告披露日累计收到宁德时代及其控股子公司合同及定点通知单合计约13.48亿元（不含税），预计对公司2026-2027年度业绩产生积极影响。"
+  },
+  {
+    "time": "12-08 17:20",
+    "text": "【英华特：拟以500万元至1000万元回购股份，价格不超过40元/股，用于股权激励或员工持股计划】英华特公告，按回购价格上限40元/股测算，预计回购12.5万股至25万股，占总股本0.21%至0.43%，资金来源为首次公开发行普通股取得的部分超募资金，回购期限为自股东会审议通过本次回购方案之日起12个月内，方案尚需股东会审议。"
+  },
+  {
+    "time": "12-08 17:20",
+    "text": "【远翔新材：拟以2000万元-4000万元回购股份，价格不超过40元/股，预计回购50万股-100万股，占总股本0.76%-1.53%】远翔新材公告，本次回购股份用于维护公司价值及股东权益，回购期限为自董事会审议通过本次回购方案之日起3个月内。"
+  },
+  {
+    "time": "12-08 17:20",
+    "text": "大禹节水：全资子公司甘肃大禹节水集团水利水电工程有限责任公司（联合体牵头人）与控股子公司淮安市水利勘测设计研究院有限公司组成的联合体，中标于田县2026年喀尔汉片区3.52万亩高标准农田建设项目设计采购施工总承包（EPC），中标金额1.07亿元。"
+  },
+  {
+    "time": "12-08 17:19",
+    "text": "通达电气：拟以集中竞价方式回购股份，金额不低于2500万元且不超过5000万元，价格不超过14.00元/股，用于员工持股计划和（或）股权激励，期限自董事会审议通过之日起不超过12个月。"
+  },
+  {
+    "time": "12-08 17:19",
+    "text": "华立股份：12月4日、12月7日、12月8日连续3个交易日累计约33.86%，12月8日以涨停价收盘。公司不具备量子芯片、光量子整机或底层量子算法设计及自主研发能力，仅外购一台量子算力设备在智慧水务及环保等垂直场景开展技术应用与算力运营服务探索，业务处于市场推广初期，对营收及利润贡献极低。"
+  },
+  {
+    "time": "12-08 17:19",
+    "text": "百胜智能：2026年12月8日首次回购公司股份110.31万股，占总股本0.6202%，成交价10.74元/股至11.50元/股，成交总金额1247.09万元。（不含交易费用）"
+  }
+];
     let activeCode = '159928';
     let activeNewsCat = 'all';
     let priceChart = null;
@@ -2684,7 +2775,206 @@
           if (payload.updatedAt) document.getElementById('live-news-time').textContent = `同步于 ${payload.updatedAt}`;
           renderLiveNews();
         }
+        if (payload && Array.isArray(payload.newsSignals) && payload.newsSignals.length) {
+          NEWS_SIGNALS = payload.newsSignals;
+          const dStr = payload.date || (payload.updatedAt ? payload.updatedAt.slice(0, 10) : '');
+          const titleEl = document.getElementById('news-radar-title');
+          if (titleEl && dStr) titleEl.textContent = `${dStr} 实时消息 → 利好板块传导雷达`;
+          renderNews();
+        }
       } catch (e) {}
+    }
+
+    // === 浏览器端实时拉取最新财经快讯 + 自动重算 3 张利好板块传导雷达卡片 ===
+    const REALTIME_SIGNAL_RULES = [
+      {
+        cat: 'macro',
+        tag: '宏观政策 · 实时归类',
+        keywords: ['央行', '降准', '降息', '财政', '政策', '消费', '内需', '地产', '政治局', '发改委', '证监会', '国务院', 'GDP', 'PMI', '社融', 'LPR', '通胀', 'CPI', '关税', '贸易', '汇率', '人民币', '化债', '国债', '以旧换新'],
+        etfs: [
+          { code: '159928', name: '消费ETF' },
+          { code: '510310', name: '沪深300ETF' },
+          { code: '510880', name: '红利ETF' }
+        ],
+        stocks: [
+          { code: '600519', name: '贵州茅台' },
+          { code: '000333', name: '美的集团' },
+          { code: '601318', name: '中国平安' }
+        ],
+        warning: '政策与宏观催化易出现高开冲高，建议先核对对应 ETF 近 20 日分位，切忌情绪脉冲时追高。'
+      },
+      {
+        cat: 'tech',
+        tag: '科技产业 · 实时归类',
+        keywords: ['AI', '人工智能', '算力', '芯片', '半导体', 'GPU', '大模型', '机器人', '光模块', 'CPO', 'PCB', '华为', '昇腾', '英伟达', 'OpenAI', '科技', '低空', '自动驾驶', '新能源', '锂电', '光伏', '储能', '消费电子', '苹果', '量子'],
+        etfs: [
+          { code: '512480', name: '半导体ETF' },
+          { code: '159819', name: '人工智能ETF' },
+          { code: '588200', name: '科创芯片ETF' }
+        ],
+        stocks: [
+          { code: '688981', name: '中芯国际' },
+          { code: '300308', name: '中际旭创' },
+          { code: '688041', name: '海光信息' }
+        ],
+        warning: '科技成长弹性高、日内振幅大，重点观察 5 日/20 日均线承接与量比变化，避免高位接飞刀。'
+      },
+      {
+        cat: 'hedge',
+        tag: '避险/资金 · 实时归类',
+        keywords: ['黄金', '金价', '贵金属', '避险', '美联储', '非农', '美债', '美元', '原油', '油价', '地缘', '军工', '红利', '高股息', '银行', '煤炭', '电力', '有色', '铜', '稀土', '外资', '北向', '美股', '日经', '港股'],
+        etfs: [
+          { code: '518880', name: '黄金ETF' },
+          { code: '510880', name: '红利ETF' },
+          { code: '512660', name: '军工ETF' }
+        ],
+        stocks: [
+          { code: '600547', name: '山东黄金' },
+          { code: '601899', name: '紫金矿业' },
+          { code: '600900', name: '长江电力' }
+        ],
+        warning: '避险与红利方向适合作为底仓对冲波动，宜分批低吸或定投，不宜追涨单日大阳线。'
+      }
+    ];
+
+    function buildNewsSignalsFromLive(items, dateStr) {
+      const used = new Set();
+      return REALTIME_SIGNAL_RULES.map(rule => {
+        let bestIdx = -1, bestScore = 0;
+        items.forEach((it, idx) => {
+          if (used.has(idx)) return;
+          const lower = (it.text || '').toLowerCase();
+          let score = 0;
+          rule.keywords.forEach(kw => { if (lower.includes(kw.toLowerCase())) score += 1; });
+          if (score > bestScore) { bestScore = score; bestIdx = idx; }
+        });
+        if (bestIdx === -1) {
+          for (let i = 0; i < items.length; i++) { if (!used.has(i)) { bestIdx = i; break; } }
+        }
+        let title = `${dateStr} 暂无显著新增催化，保持常规观察`;
+        let logic = '当前时段未捕捉到高强度新催化，可随时点击「立即拉取最新快讯」刷新。';
+        if (bestIdx >= 0) {
+          used.add(bestIdx);
+          const chosen = items[bestIdx];
+          const raw = chosen.text || '';
+          title = raw.length > 36 ? raw.slice(0, 36) + '...' : raw;
+          logic = `[${chosen.time || dateStr.slice(5)}] ${raw}`;
+        }
+        return {
+          cat: rule.cat,
+          tag: rule.tag,
+          title,
+          logic,
+          etfs: rule.etfs,
+          stocks: rule.stocks,
+          warning: rule.warning
+        };
+      });
+    }
+
+    function formatBjNow() {
+      const now = new Date();
+      const bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+      const pad = n => String(n).padStart(2, '0');
+      const dateStr = `${bj.getFullYear()}-${pad(bj.getMonth() + 1)}-${pad(bj.getDate())}`;
+      const timeStr = `${pad(bj.getHours())}:${pad(bj.getMinutes())}:${pad(bj.getSeconds())}`;
+      return { dateStr, fullStr: `${dateStr} ${timeStr}` };
+    }
+
+    function fetchSinaNewsJsonp(limit = 15) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__sina_live_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Sina JSONP timeout'));
+        }, 8000);
+        function cleanup() {
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (e) {}
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+        window[cbName] = (res) => {
+          cleanup();
+          try {
+            const list = res && res.result && res.result.data && res.result.data.feed && res.result.data.feed.list || [];
+            const items = list.map(it => {
+              const ct = String(it.create_time || '');
+              const tStr = ct.length >= 16 ? ct.slice(5, 16) : ct;
+              const text = String(it.rich_text || '').replace(/\s+/g, ' ').trim();
+              return text ? { time: tStr, text: text.slice(0, 180) } : null;
+            }).filter(Boolean);
+            resolve(items);
+          } catch (err) { reject(err); }
+        };
+        script.onerror = () => { cleanup(); reject(new Error('Sina JSONP error')); };
+        script.src = `https://zhibo.sina.com.cn/api/zhibo/feed?page=1&page_size=${limit}&zhibo_id=152&tag_id=0&dire=f&dpc=1&callback=${cbName}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function fetchRealtimeNews(isManual = false) {
+      const btn = document.getElementById('refresh-live-news-btn');
+      const timeEl = document.getElementById('live-news-time');
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60');
+        const sp = btn.querySelector('span');
+        if (sp) sp.textContent = '拉取中...';
+      }
+      let items = [];
+      let sourceName = '华尔街见闻';
+      try {
+        const resp = await fetch(`https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=a-stock-channel&limit=15&_t=${Date.now()}`, { cache: 'no-store' });
+        if (resp.ok) {
+          const data = await resp.json();
+          const rawList = (data && data.data && data.data.items) || [];
+          items = rawList.map(it => {
+            const ts = it.display_time;
+            let tStr = '';
+            if (ts) {
+              const d = new Date(ts * 1000);
+              const bj = new Date(d.getTime() + (d.getTimezoneOffset() + 480) * 60000);
+              const pad = n => String(n).padStart(2, '0');
+              tStr = `${pad(bj.getMonth() + 1)}-${pad(bj.getDate())} ${pad(bj.getHours())}:${pad(bj.getMinutes())}`;
+            }
+            const title = String(it.title || '').replace(/\s+/g, ' ').trim();
+            const content = String(it.content_text || '').replace(/\s+/g, ' ').trim();
+            const text = (title && !content.includes(title)) ? `【${title}】${content}` : (content || title);
+            return text ? { time: tStr, text: text.slice(0, 180) } : null;
+          }).filter(Boolean);
+        }
+      } catch (e) {}
+
+      if (!items.length) {
+        try {
+          sourceName = '新浪财经';
+          items = await fetchSinaNewsJsonp(15);
+        } catch (e) {}
+      }
+
+      if (items.length) {
+        const { dateStr, fullStr } = formatBjNow();
+        LIVE_NEWS = items.slice(0, 10);
+        NEWS_SIGNALS = buildNewsSignalsFromLive(items, dateStr);
+        const titleEl = document.getElementById('news-radar-title');
+        if (titleEl) titleEl.textContent = `${dateStr} 实时消息 → 利好板块传导雷达`;
+        if (timeEl) timeEl.textContent = `实时同步于 ${fullStr}（${sourceName}）`;
+        renderLiveNews();
+        renderNews();
+        if (isManual && typeof showToast === 'function') {
+          showToast(`已拉取最新 ${LIVE_NEWS.length} 条快讯并更新板块雷达`);
+        }
+      } else if (isManual && typeof showToast === 'function') {
+        showToast('实时接口暂时繁忙，当前保留已同步快讯');
+      }
+
+      if (btn) {
+        btn.disabled = false;
+        btn.classList.remove('opacity-60');
+        const sp = btn.querySelector('span');
+        if (sp) sp.textContent = '立即拉取最新快讯';
+      }
     }
 
     // Bind new listeners
@@ -3534,7 +3824,9 @@
     });
 
     renderIntentStocks();
-    tryLoadLiveDataJson();
+    const refreshNewsBtn = document.getElementById('refresh-live-news-btn');
+    if (refreshNewsBtn) refreshNewsBtn.addEventListener('click', () => fetchRealtimeNews(true));
+    tryLoadLiveDataJson().finally(() => fetchRealtimeNews(false));
     if (window.lucide) lucide.createIcons();
   
     // === 方案 A：早日发发发工作台 ↔ 全维度实时监测台同源融合引擎 ===
