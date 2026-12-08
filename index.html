@@ -162,6 +162,9 @@
         <button data-tab="home" class="nav-btn active flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition hover:bg-sky-500/10 whitespace-nowrap">
           <i data-lucide="home" class="h-4 w-4"></i><span>首页看板</span>
         </button>
+        <button data-tab="monitor" class="nav-btn flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-500 transition hover:bg-sky-500/10 whitespace-nowrap">
+          <i data-lucide="radar" class="h-4 w-4"></i><span>实时监测台</span>
+        </button>
         <button data-tab="intent" class="nav-btn flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-500 transition hover:bg-sky-500/10 whitespace-nowrap">
           <i data-lucide="star" class="h-4 w-4"></i><span>意向股票</span>
         </button>
@@ -218,6 +221,20 @@
 
       <!-- TAB 1: HOME DASHBOARD -->
       <section id="tab-home" class="tab-panel space-y-4">
+        <div id="wb-market-pulse" class="glass-card rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-lg bg-sky-500/15 px-2.5 py-1 text-xs font-bold text-sky-600 dark:text-sky-400">全市场温度 · 实时监测联动</span>
+              <span id="wb-pulse-breadth" class="text-xs text-slate-500 dark:text-slate-400">加载大盘与行业强弱中...</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openMonitorSubView('stocks')" class="rounded-lg bg-sky-500/10 px-2.5 py-1 text-xs font-semibold text-sky-600 hover:bg-sky-500/20 dark:text-sky-400">📈 股票行情</button>
+              <button type="button" onclick="openMonitorSubView('market')" class="rounded-lg bg-sky-500/10 px-2.5 py-1 text-xs font-semibold text-sky-600 hover:bg-sky-500/20 dark:text-sky-400">📊 ETF看板</button>
+              <button type="button" onclick="openMonitorSubView('holdings')" class="rounded-lg bg-sky-500/10 px-2.5 py-1 text-xs font-semibold text-sky-600 hover:bg-sky-500/20 dark:text-sky-400">★ 持仓诊断</button>
+            </div>
+          </div>
+          <div id="wb-pulse-inds" class="mt-2.5 flex flex-wrap gap-2 text-xs"></div>
+        </div>
         <!-- Market Thermometer Bar -->
         <div class="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
           <div class="flex flex-wrap items-center gap-4 text-xs">
@@ -338,6 +355,24 @@
       </section>
 
       <!-- TAB INTENT: WATCHLIST / TARGET BUY STALKER -->
+      <section id="tab-monitor" class="tab-panel hidden space-y-3">
+        <div class="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-sm font-bold">A股全维度 ETF &amp; 个股实时监测台（v2.7 同源实时版）</h2>
+            <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">浏览器直连腾讯实时刷新 · 弹窗一键加意向 / AI 诊断</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openMonitorSubView('market')" class="rounded-lg border border-slate-200/80 bg-white/80 px-2.5 py-1 text-xs font-semibold hover:border-sky-400 dark:border-slate-700 dark:bg-slate-800">📊 ETF看板</button>
+            <button type="button" onclick="openMonitorSubView('stocks')" class="rounded-lg border border-slate-200/80 bg-white/80 px-2.5 py-1 text-xs font-semibold hover:border-sky-400 dark:border-slate-700 dark:bg-slate-800">📈 股票行情</button>
+            <button type="button" onclick="openMonitorSubView('holdings')" class="rounded-lg border border-slate-200/80 bg-white/80 px-2.5 py-1 text-xs font-semibold hover:border-sky-400 dark:border-slate-700 dark:bg-slate-800">★ 持仓决策</button>
+            <a href="./monitor.html#stocks" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-gradient-to-r from-sky-400 to-cyan-500 px-3 py-1 text-xs font-semibold text-white shadow-sm hover:brightness-105">独立全屏 ↗</a>
+          </div>
+        </div>
+        <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+          <iframe id="full-monitor-iframe" title="A股全维度ETF与个股实时监测台" class="w-full border-0" style="height: calc(100vh - 165px); min-height: 700px;"></iframe>
+        </div>
+      </section>
+
       <section id="tab-intent" class="tab-panel hidden space-y-4">
         <div class="glass-card rounded-2xl p-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -506,12 +541,12 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="toggle-etf-monitor-btn" type="button" class="rounded-xl bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-600 hover:bg-sky-500/20 dark:text-sky-400">展开内嵌面板</button>
-              <a href="https://etf-monitor-full.app.workbuddy.host/?sharecode=7XKPP6642B" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-gradient-to-r from-sky-400 to-cyan-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:brightness-105">新窗口打开 ↗</a>
+              <a href="./monitor.html#stocks" target="_blank" rel="noopener noreferrer" class="rounded-xl bg-gradient-to-r from-sky-400 to-cyan-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:brightness-105">新窗口打开 ↗</a>
             </div>
           </div>
           <div id="etf-monitor-frame-wrap" class="mt-3 hidden overflow-hidden rounded-xl border border-slate-200/80 bg-white dark:border-slate-700 dark:bg-slate-900">
             <div class="flex items-center justify-between border-b border-slate-200/70 bg-slate-50 px-3 py-1.5 text-[11px] text-slate-500 dark:border-slate-700 dark:bg-slate-800">
-              <span>https://etf-monitor-full.app.workbuddy.host/?sharecode=7XKPP6642B</span>
+              <span>./monitor.html#stocks</span>
               <span>若外部站点限制嵌入显示空白，请点右上角「新窗口打开 ↗」</span>
             </div>
             <iframe id="etf-monitor-iframe" title="ETF Monitor" class="h-[580px] w-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -1931,7 +1966,11 @@
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      const panelEl = document.getElementById(`tab-${tabName}`);
+      if (panelEl) panelEl.classList.remove('hidden');
+      if (tabName === 'monitor' && typeof ensureFullMonitorLoaded === 'function') {
+        ensureFullMonitorLoaded();
+      }
       document.querySelectorAll('.nav-btn').forEach(b => {
         const isActive = b.dataset.tab === tabName;
         b.classList.toggle('active', isActive);
@@ -2656,7 +2695,7 @@
       const btn = document.getElementById('toggle-etf-monitor-btn');
       const willOpen = wrap.classList.contains('hidden');
       if (willOpen) {
-        if (!iframe.src) iframe.src = 'https://etf-monitor-full.app.workbuddy.host/?sharecode=7XKPP6642B';
+        if (!iframe.src) iframe.src = './monitor.html#stocks';
         wrap.classList.remove('hidden');
         btn.textContent = '收起内嵌面板';
       } else {
@@ -3497,6 +3536,202 @@
     renderIntentStocks();
     tryLoadLiveDataJson();
     if (window.lucide) lucide.createIcons();
+  
+    // === 方案 A：早日发发发工作台 ↔ 全维度实时监测台同源融合引擎 ===
+    const __EMBEDDED_SUMMARY__ = {
+  "updated_at": "2026-12-08 12:37:57",
+  "indices": [
+    {
+      "code": "000001",
+      "name": "上证指数",
+      "price": 3632.99,
+      "pct": 0.9,
+      "amt_yi": 4549.528
+    },
+    {
+      "code": "000300",
+      "name": "沪深300",
+      "price": 4015.48,
+      "pct": 0.54,
+      "amt_yi": 2342.151
+    },
+    {
+      "code": "399006",
+      "name": "创业板指",
+      "price": 2346.22,
+      "pct": 1.96,
+      "amt_yi": 2214.817
+    },
+    {
+      "code": "000688",
+      "name": "科创50",
+      "price": 1369.17,
+      "pct": 3.07,
+      "amt_yi": 589.422
+    }
+  ],
+  "breadth": {
+    "up": 39,
+    "down": 18,
+    "total": 57
+  },
+  "top_industries": [
+    {
+      "industry": "人形机器人",
+      "avg_pct": 4.4,
+      "leader": "绿的谐波",
+      "leader_pct": 7.55
+    },
+    {
+      "industry": "有色/黄金资源",
+      "avg_pct": 3.85,
+      "leader": "中金黄金",
+      "leader_pct": 5.7
+    },
+    {
+      "industry": "PCB/电子",
+      "avg_pct": 2.87,
+      "leader": "沪电股份",
+      "leader_pct": 4.33
+    },
+    {
+      "industry": "AI算力/CPO",
+      "avg_pct": 2.47,
+      "leader": "天孚通信",
+      "leader_pct": 6.54
+    },
+    {
+      "industry": "半导体/芯片",
+      "avg_pct": 1.15,
+      "leader": "中芯国际",
+      "leader_pct": 2.48
+    }
+  ],
+  "bottom_industries": [
+    {
+      "industry": "券商/非银",
+      "avg_pct": 0.24,
+      "leader": "东方财富",
+      "leader_pct": 0.82
+    },
+    {
+      "industry": "消费/白酒",
+      "avg_pct": -0.47,
+      "leader": "中国中免",
+      "leader_pct": 1.17
+    },
+    {
+      "industry": "银行/央企红利",
+      "avg_pct": -1.35,
+      "leader": "中国移动",
+      "leader_pct": -0.32
+    }
+  ]
+};
+    const __CANVAS_MONITOR_HTML__ = null;
+
+    let __monitorLoaded = false;
+
+    function ensureFullMonitorLoaded(subView) {
+      const iframe = document.getElementById('full-monitor-iframe');
+      if (!iframe) return;
+      const hash = subView || 'market';
+      if (__CANVAS_MONITOR_HTML__) {
+        if (!__monitorLoaded) {
+          iframe.srcdoc = __CANVAS_MONITOR_HTML__;
+          __monitorLoaded = true;
+        }
+        if (subView) {
+          const trySwitch = (tries) => {
+            try {
+              if (iframe.contentWindow && typeof iframe.contentWindow.showView === 'function') {
+                iframe.contentWindow.showView(subView);
+                return;
+              }
+            } catch (e) {}
+            if (tries > 0) setTimeout(() => trySwitch(tries - 1), 200);
+          };
+          setTimeout(() => trySwitch(12), 180);
+        }
+      } else {
+        const target = `./monitor.html#${hash}`;
+        if (!__monitorLoaded) {
+          iframe.src = target;
+          __monitorLoaded = true;
+        } else if (subView) {
+          try {
+            if (iframe.contentWindow && typeof iframe.contentWindow.showView === 'function') {
+              iframe.contentWindow.showView(subView);
+            } else {
+              iframe.src = target;
+            }
+          } catch (e) {
+            iframe.src = target;
+          }
+        }
+      }
+    }
+
+    function openMonitorSubView(subView) {
+      switchTab('monitor');
+      ensureFullMonitorLoaded(subView);
+    }
+
+    function renderMarketPulse(s) {
+      if (!s) return;
+      const bEl = document.getElementById('wb-pulse-breadth');
+      const iEl = document.getElementById('wb-pulse-inds');
+      if (bEl && s.breadth) {
+        bEl.innerHTML = `样本涨 <b class="text-rose-500">${s.breadth.up}</b> / 跌 <b class="text-emerald-500">${s.breadth.down}</b> · 更新 ${s.updated_at || ''}`;
+      }
+      if (iEl && Array.isArray(s.top_industries)) {
+        iEl.innerHTML = s.top_industries.map(ind => {
+          const cls = ind.avg_pct >= 0 ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400';
+          const sign = ind.avg_pct > 0 ? '+' : '';
+          return `<button type="button" onclick="openMonitorSubView('stocks')" class="rounded-lg px-2.5 py-1 font-medium ${cls} hover:opacity-85">${ind.industry} <b>${sign}${ind.avg_pct}%</b> <span class="opacity-75">(${ind.leader})</span></button>`;
+        }).join('');
+      }
+    }
+
+    (async function initMarketPulse() {
+      renderMarketPulse(__EMBEDDED_SUMMARY__);
+      try {
+        const r = await fetch('./data/market_summary.json?v=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) renderMarketPulse(await r.json());
+      } catch (e) {}
+    })();
+
+    window.addEventListener('message', (ev) => {
+      const msg = ev && ev.data;
+      if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'DSA_SYNC_STORAGE') {
+        try {
+          if (msg.key === 'dsa_intent_v2') {
+            const raw = localStorage.getItem('dsa_intent_v2');
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) intentStocks = parsed;
+              if (typeof renderIntentList === 'function') renderIntentList();
+              if (typeof updateIntentBadge === 'function') updateIntentBadge();
+            }
+            if (typeof showToast === 'function') showToast('已从实时监测台同步意向股票');
+          } else if (msg.key === 'dsa_holdings_v1') {
+            const raw = localStorage.getItem('dsa_holdings_v1');
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) userHoldings = parsed;
+              if (typeof renderHoldings === 'function') renderHoldings();
+            }
+          }
+        } catch (e) {}
+      } else if (msg.type === 'DSA_ASK_AI' && msg.prompt) {
+        switchTab('ask');
+        const inp = document.getElementById('ask-input');
+        if (inp) inp.value = msg.prompt;
+        if (typeof handleAskSubmit === 'function') handleAskSubmit(msg.prompt);
+      }
+    });
+
   </script>
 </body>
 </html>
