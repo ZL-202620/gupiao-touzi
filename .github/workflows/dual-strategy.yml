@@ -1,0 +1,39 @@
+name: Dual Strategy Research
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dual-strategy/update.py'
+      - '.github/workflows/dual-strategy.yml'
+  schedule:
+    - cron: '55 7 * * 1-5'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: dual-strategy-data
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install data client
+        run: pip install 'akshare>=1.20,<2'
+      - name: Test signal rules
+        run: python -m unittest discover -s dual-strategy -p 'test_*.py'
+      - name: Generate research snapshot
+        run: python dual-strategy/update.py
+      - name: Publish data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dual-strategy/data.json dual-strategy/signals.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Update dual strategy research snapshot"
+            git push
+          fi
