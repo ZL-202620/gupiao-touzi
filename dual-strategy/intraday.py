@@ -2,10 +2,10 @@
 import json
 from datetime import datetime
 from pathlib import Path
-from update import get,number,curated,BJ
+from update import get,number,curated,BJ,news
 ROOT=Path(__file__).resolve().parent
 def main():
-    base,_=curated()
+    base,mod=curated()
     quotes={}
     for sort in ("changepercent","amount"):
         url="https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?"+f"page=1&num=80&sort={sort}&asc=0&node=hs_a&symbol=&_s_r_a=page"
@@ -26,7 +26,9 @@ def main():
         for t in r["themes"]: buckets.setdefault(t,[]).append(r["change"])
     heat=[dict(name=t,count=len(v),change=round(sum(v)/len(v),2)) for t,v in buckets.items() if len(v)>=2]
     heat.sort(key=lambda x:x["change"],reverse=True)
-    out=dict(fetchedAt=datetime.now(BJ).strftime("%Y-%m-%d %H:%M"),source="新浪行情涨幅与成交额前80名抽样",
+    try: headlines=news(mod)
+    except Exception: headlines=[]
+    out=dict(news=headlines,fetchedAt=datetime.now(BJ).strftime("%Y-%m-%d %H:%M"),source="新浪行情涨幅与成交额前80名抽样",
              quotes=rows,heat=heat[:10])
     p=ROOT/"intraday.json"; tmp=ROOT/"intraday.tmp"
     tmp.write_text(json.dumps(out,ensure_ascii=False,separators=(",",":")),encoding="utf-8"); tmp.replace(p)

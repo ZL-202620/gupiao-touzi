@@ -106,7 +106,12 @@ def news(mod):
                 if not title: continue
                 if not uri.startswith("https://"): uri="https://wallstreetcn.com/"
                 ts=x.get("display_time") or 0
-                out.append(dict(title=title[:100],url=uri,time=datetime.fromtimestamp(ts,BJ).strftime("%m-%d %H:%M") if ts else "",source="华尔街见闻"))
+                category="未分类"
+                try:
+                    _,label,score,_=mod.classify_item(title)
+                    if score>0: category=label
+                except Exception: pass
+                out.append(dict(title=title[:100],url=uri,category=category,time=datetime.fromtimestamp(ts,BJ).strftime("%m-%d %H:%M") if ts else "",source="华尔街见闻"))
         except Exception: pass
     return out[:30]
 def main():
