@@ -59,6 +59,36 @@ def analyze(item,history):
     out["shortSignal"]=bool(breakout and ratio>=1.3 and ret>0)
     out["longSignal"]=bool(position<=0.4 and breakout and b["close"]>ma20)
     return out
+def sina_universe():
+    chosen={}
+    for sort,asc in [("changepercent",0),("amount",0),("per",1)]:
+        for page in range(1,2):
+            try:
+                url="https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/Market_Center.getHQNodeData?"+f"page={page}&num=80&sort={sort}&asc={asc}&node=hs_a&symbol=&_s_r_a=page"
+                raw=get(url,"gb18030")
+                rows=json.loads(raw[raw.index("["):raw.rindex("]")+1])
+                for r in rows[:60]:
+                    code=str(r.get("code","")).zfill(6); name=str(r.get("name",""))
+                    if len(code)!=6 or not code.isdigit() or "ST" in name.upper() or (number(r.get("amount")) or 0)<30000000: continue
+                    pe=number(r.get("per"))
+                    if sort=="per" and (pe is None or not 0<pe<30): continue
+                    chosen[code]=dict(code=code,name=name,pe=pe,themes=[])
+            except Exception: pass
+    return chosen
+def estimate_first(code):
+    # Approximation only. Ex-rights and special price limits may differ.
+    prefix="sh" if code.startswith(("6","9")) else "bj" if code.startswith(("4","8")) else "sz"
+    sym=prefix+code
+    data=json.loads(get("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+sym+",day,,,25"))
+    rows=data.get("data",{}).get(sym,{}).get("day") or []
+    closes=[number(r[2]) for r in rows if len(r)>=3]
+    if len(closes)<22 or any(x is None for x in closes): return False
+    from decimal import Decimal,ROUND_HALF_UP
+    limit="0.20" if code.startswith(("300","301","688","689")) else "0.30" if code.startswith(("4","8","92")) else "0.10"
+    def hit(i):
+        target=(Decimal(str(closes[i-1]))*(1+Decimal(limit))).quantize(Decimal("0.01"),rounding=ROUND_HALF_UP)
+        return Decimal(str(closes[i]))==target
+    return hit(len(closes)-1) and not any(hit(i) for i in range(len(closes)-21,len(closes)-1))
 def finance(code,ak):
     f=ak.stock_financial_analysis_indicator(symbol=code,start_year=str(datetime.now(BJ).year-1))
     if f is None or f.empty: return {}
@@ -96,8 +126,14 @@ def main():
             universe[code]={**old,"code":code,"name":str(r["名称"]),"themes":old.get("themes",[]),"pe":number(r.get("市盈率-动态"))}
         scope="全市场行情初筛后抽样 "+str(len(universe))+" 只"
     except Exception as e:
-        scope="公开接口失败，使用已有项目的参考股票池 "+str(len(universe))+" 只"
-        warnings.append("全市场行情未取得，范围有限")
+        fallback=sina_universe()
+        universe.update(fallback)
+        if fallback:
+            scope="新浪行情抽样及参考股票池 "+str(len(universe))+" 只"
+            warnings.append("东方财富行情不可用，使用新浪抽样")
+        else:
+            scope="公开接口失败，使用已有项目的参考股票池 "+str(len(universe))+" 只"
+            warnings.append("全市场行情未取得，范围有限")
     try:
         if ak is None: import akshare as ak
         b=ak.stock_board_concept_name_em().sort_values("涨跌幅",ascending=False).head(8)
@@ -128,6 +164,10 @@ def main():
                 item=jobs[fut]; h=fut.result(); out=analyze(item,h)
                 if out:
                     out["firstBoard"]=out["date"]==pooldate and out["code"] in first
+                    out["firstBoardEstimated"]=False
+                    if not pooldate and out["change"]>=8:
+                        try: out["firstBoardEstimated"]=estimate_first(out["code"])
+                        except Exception: pass
                     results.append(out)
             except Exception: failures+=1
     if not results: raise RuntimeError("No usable price history; retaining previous snapshot")
@@ -145,9 +185,16 @@ def main():
         vals=[f.get("roe"),f.get("profitGrowth"),f.get("cashPerShare")]
         r["financeStatus"]="待核实" if any(v is None for v in vals) else ("财务初筛通过" if vals[0]>=8 and vals[1]>=-10 and vals[2]>0 else "财务未通过")
     long=[r for r in long if r["financeStatus"]!="财务未通过"]
-    short=[r for r in results if r["shortSignal"] or r["firstBoard"]]
+    short=[r for r in results if r["shortSignal"] or r["firstBoard"] or r.get("firstBoardEstimated")]
     short.sort(key=lambda r:(bool(r.get("hotThemes")),r["volumeRatio"],r["change"]),reverse=True)
     long.sort(key=lambda r:(not bool(r.get("finance",{}).get("roe") and r.get("finance",{}).get("roe",0)>=8),r["position"]))
+    if not boards:
+        buckets={}
+        for r in results:
+            for theme in r.get("themes",[]): buckets.setdefault(theme,[]).append(r["change"])
+        boards=[dict(name=k+"（参考样本）",change=round(sum(v)/len(v),2)) for k,v in buckets.items() if len(v)>=2]
+        boards=sorted(boards,key=lambda x:x["change"],reverse=True)[:8]
+        if boards: warnings.append("题材热度为参考股票池样本均值")
     try: headlines=news(mod)
     except Exception: headlines=[]
     if not headlines: warnings.append("新闻源暂不可用")
