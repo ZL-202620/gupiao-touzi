@@ -29,7 +29,7 @@ def curated():
     out.setdefault("002032",dict(code="002032",name="苏泊尔",themes=["小家电"]))
     return out,mod
 def bars(code):
-    prefix="sh" if code.startswith(("6","9")) else "bj" if code.startswith(("4","8")) else "sz"
+    prefix="bj" if code.startswith(("4","8","92")) else "sh" if code.startswith(("6","9")) else "sz"
     sym=prefix+code
     data=json.loads(get("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+sym+",day,,,250,qfq"))
     node=data.get("data",{}).get(sym,{})
@@ -77,7 +77,7 @@ def sina_universe():
     return chosen
 def estimate_first(code):
     # Approximation only. Ex-rights and special price limits may differ.
-    prefix="sh" if code.startswith(("6","9")) else "bj" if code.startswith(("4","8")) else "sz"
+    prefix="bj" if code.startswith(("4","8","92")) else "sh" if code.startswith(("6","9")) else "sz"
     sym=prefix+code
     data=json.loads(get("https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+sym+",day,,,25"))
     rows=data.get("data",{}).get(sym,{}).get("day") or []
@@ -111,6 +111,22 @@ def news(mod):
     return out[:30]
 def main():
     base,mod=curated(); warnings=[]; universe=dict(base); boards=[]; ak=None
+    market_path=ROOT/"market.json"
+    if market_path.exists():
+        try:
+            index=json.loads(market_path.read_text(encoding="utf-8"))
+            age=(datetime.now(BJ)-datetime.strptime(index["fetchedAt"],"%Y-%m-%d %H:%M").replace(tzinfo=BJ)).days
+            rows=index["quotes"]
+            if age<=5 and len(rows)>=500:
+                valid=[r for r in rows if not r["name"].upper().startswith(("ST","*","N","C","退")) and (r.get("amount") or 0)>=30000000]
+                picks=sorted(valid,key=lambda r:r.get("change") or 0,reverse=True)[:40]
+                picks+=sorted([r for r in valid if 0<(r.get("pe") or 0)<30],key=lambda r:r.get("amount") or 0,reverse=True)[:40]
+                picks+=sorted([r for r in valid if 0<(r.get("pe") or 0)<30],key=lambda r:r["pe"])[:20]
+                for r in picks:
+                    old=universe.get(r["code"],{})
+                    universe[r["code"]]={**old,"code":r["code"],"name":r["name"],"pe":r.get("pe"),"themes":old.get("themes",[])}
+                scope="新浪报价索引 "+str(len(rows))+" 只，日线抽样 "+str(len(universe))+" 只"
+        except Exception: pass
     try:
         import akshare as ak
         q=ak.stock_zh_a_spot_em()
@@ -124,11 +140,13 @@ def main():
             code=str(r["代码"]).zfill(6)
             old=universe.get(code,{})
             universe[code]={**old,"code":code,"name":str(r["名称"]),"themes":old.get("themes",[]),"pe":number(r.get("市盈率-动态"))}
-        scope="全市场行情初筛后抽样 "+str(len(universe))+" 只"
+        scope="东方财富行情初筛后抽样 "+str(len(universe))+" 只"
     except Exception as e:
-        fallback=sina_universe()
+        fallback=sina_universe() if len(universe)==len(base) else {}
         universe.update(fallback)
-        if fallback:
+        if len(universe)>len(base) and not fallback:
+            warnings.append("东方财富行情不可用，使用新浪报价索引")
+        elif fallback:
             scope="新浪行情抽样及参考股票池 "+str(len(universe))+" 只"
             warnings.append("东方财富行情不可用，使用新浪抽样")
         else:
